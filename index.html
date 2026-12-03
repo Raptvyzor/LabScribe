@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabScribe — Engineering Report Builder</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={darkMode:"class"};
+(function(){try{var t=localStorage.getItem("labscribe_theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme:dark)").matches;if(d)document.documentElement.classList.add("dark");}catch(e){}})();
+</script>
+<style>
+:root{color-scheme:light}
+html.dark{color-scheme:dark}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#f4f7fb;transition:background-color .2s,color .2s}
+html.dark body{background:#020617;color:#e2e8f0}
+.paper{width:794px;min-height:1123px;background:#fff;color:#1e293b;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+html.dark .paper{box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.paper.serif{font-family:Georgia,"Times New Roman",serif}
+.field,.area{width:100%;border:1px solid #dbe2ea;border-radius:10px;padding:9px 12px;outline:0;font-size:14px;background:#fff;color:#0f172a;transition:border-color .15s,box-shadow .15s,background-color .15s}
+html.dark .field,html.dark .area{border-color:#334155;background:#0f172a;color:#f1f5f9}
+html.dark .field::placeholder,html.dark .area::placeholder{color:#64748b}
+.field:focus,.area:focus{border-color:#06b6d4;box-shadow:0 0 0 3px rgba(6,182,212,.14)}
+html.dark .field:focus,html.dark .area:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.area{resize:vertical}
+.label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}
+html.dark .label{color:#94a3b8}
+.drop-active{border-color:#06b6d4!important;background:#ecfeff!important}
+html.dark .drop-active{border-color:#22d3ee!important;background:rgba(8,145,178,.15)!important}
+@media(max-width:900px){.paper{width:100%;min-height:auto}}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff!important;color:#1e293b!important}
+  .no-print{display:none!important}
+  .workspace{max-width:none!important;padding:0!important;margin:0!important}
+  .preview-col{width:100%!important}
+  .preview-wrap{position:static!important}
+  .paper{box-shadow:none!important;width:100%!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+  figure,tr,.chart-box{break-inside:avoid}
+  h3{break-after:avoid}
+}
+</style>
+</head>
+<body class="text-slate-800 dark:text-slate-200">
+
+<!-- LANDING -->
+<div id="landing" class="no-print min-h-screen flex items-center justify-center p-5">
+  <div class="max-w-5xl w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+    <div class="p-8 md:p-12 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white relative">
+      <div class="flex items-center justify-between gap-3 mb-6">
+        <div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full text-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Engineering &amp; Academic Report Builder
+        </div>
+        <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition" title="Toggle dark mode"></button>
+      </div>
+      <h1 class="text-5xl md:text-6xl font-bold tracking-tight">Lab<span class="text-cyan-300">Scribe</span></h1>
+      <p class="mt-4 text-slate-300 max-w-2xl text-lg">Capture your work as you do it. Turn observations, tabular data, charts and visual evidence into a clean, print-ready A4 report.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button id="resumeBtn" onclick="resumeDraft()" class="hidden px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-semibold transition">Resume Saved Draft</button>
+        <button onclick="startNew('lab')" class="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold transition">Create Lab Report</button>
+        <button onclick="startNew('project')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 font-semibold transition">Create Project Report</button>
+        <label class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-semibold cursor-pointer transition">
+          Import JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+        </label>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800">
+      <div class="p-6"><b class="text-slate-900 dark:text-slate-100">Capture Live</b><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Log timestamped observations, readings and photos while working.</p></div>
+      <div class="p-6"><b class="text-slate-900 dark:text-slate-100">Plot &amp; Structure</b><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Flexible data tables with instant SVG plotting and organized sections.</p></div>
+      <div class="p-6"><b class="text-slate-900 dark:text-slate-100">Export &amp; Print</b><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Print to clean A4 PDF, or export Markdown and JSON backups.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div id="app" class="hidden min-h-screen">
+  <header class="no-print sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1540px] mx-auto px-4 md:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="goHome()" class="font-bold text-xl tracking-tight text-slate-900 dark:text-white hover:opacity-80 transition" title="Back to start screen">Lab<span class="text-cyan-600 dark:text-cyan-400">Scribe</span></button>
+        <span id="saveStatus" class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">Auto-saved</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Toggle dark mode"></button>
+        <button onclick="sample()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Sample</button>
+        <button onclick="clearDraft()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/60 dark:hover:text-rose-300 dark:hover:border-rose-800 transition">Clear</button>
+        <label class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition">
+          Import<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+        </label>
+        <button onclick="exportJSON()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Download backup JSON">JSON</button>
+        <button onclick="exportMD()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Download Markdown">MD</button>
+        <button onclick="save(true)" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Save</button>
+        <button onclick="window.print()" class="text-xs sm:text-sm px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-cyan-500 dark:hover:bg-cyan-400 text-white dark:text-slate-950 font-medium transition">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace max-w-[1540px] mx-auto p-4 md:p-6">
+    <div class="flex flex-col xl:flex-row gap-6">
+      <!-- EDITOR -->
+      <section class="no-print xl:w-[53%] space-y-5">
+
+        <!-- SETUP -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <div><h2 class="font-bold text-lg text-slate-900 dark:text-slate-100">Report setup</h2><p class="text-sm text-slate-500 dark:text-slate-400">Choose your report type and enter metadata.</p></div>
+            <div class="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
+              <button id="labBtn" onclick="mode('lab')" class="px-3 py-1.5 rounded-md text-sm font-medium transition">Lab</button>
+              <button id="projBtn" onclick="mode('project')" class="px-3 py-1.5 rounded-md text-sm font-medium transition">Project</button>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-3">
+            <div class="md:col-span-2"><span class="label">Report title</span><input id="title" class="field" placeholder="e.g. Ohm's Law Verification"></div>
+            <div><span class="label">Student / Author</span><input id="student" class="field" placeholder="Name / Roll No."></div>
+            <div><span class="label">Course / Class</span><input id="course" class="field" placeholder="e.g. Engineering Physics (PHY101)"></div>
+            <div><span class="label">Date</span><input id="date" type="date" class="field"></div>
+            <div><span class="label">Instructor / Team <span class="font-normal text-slate-400 dark:text-slate-500">(optional)</span></span><input id="instructor" class="field" placeholder="Guide, faculty, or team members"></div>
+          </div>
+        </div>
+
+        <!-- CORE SECTIONS -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h2 class="font-bold text-lg text-slate-900 dark:text-slate-100 mb-4">Core sections</h2>
+          <div class="space-y-3.5">
+            <div><span id="aimLabel" class="label">Aim / Objective</span><textarea id="aim" class="area" rows="2" placeholder="What are you trying to determine or build?"></textarea></div>
+            <div><span id="apparatusLabel" class="label">Apparatus / Components <span class="font-normal text-slate-400 dark:text-slate-500">(optional — hidden if empty)</span></span><textarea id="apparatus" class="area" rows="2" placeholder="List equipment, components, software, or tools used."></textarea></div>
+            <div><span class="label">Methodology / Procedure</span><textarea id="method" class="area" rows="3" placeholder="Describe the method, steps or approach."></textarea></div>
+            <div><span class="label">Results / Findings</span><textarea id="results" class="area" rows="3" placeholder="Record the important results or findings."></textarea></div>
+            <div><span class="label">Conclusion</span><textarea id="conclusion" class="area" rows="2" placeholder="What did you conclude?"></textarea></div>
+          </div>
+        </div>
+
+        <!-- OBSERVATIONS -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div><h2 class="font-bold text-lg text-slate-900 dark:text-slate-100">Live observations</h2><p class="text-sm text-slate-500 dark:text-slate-400">Capture timestamped notes while you work.</p></div>
+            <button onclick="addObs()" class="px-3 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:hover:bg-cyan-900/70 dark:text-cyan-300 text-sm font-semibold transition">+ Add note</button>
+          </div>
+          <div id="obs"></div>
+        </div>
+
+        <!-- DATA TABLE + CHART -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div><h2 id="dataTitle" class="font-bold text-lg text-slate-900 dark:text-slate-100">Experimental data</h2><p class="text-sm text-slate-500 dark:text-slate-400">Edit column headers, values, or paste spreadsheet rows.</p></div>
+            <div class="flex gap-2">
+              <button onclick="addCol()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm transition">+ Col</button>
+              <button onclick="addRow()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm transition">+ Row</button>
+            </div>
+          </div>
+          <div class="overflow-auto"><table class="w-full text-sm"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3 text-sm">
+            <label class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+              <input id="chartToggle" type="checkbox" class="rounded accent-cyan-600 dark:accent-cyan-400" onchange="toggleChart(this.checked)">
+              Plot chart in report
+            </label>
+            <div id="chartControls" class="hidden flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <label class="flex items-center gap-1">X:<select id="chartX" class="border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 bg-white dark:bg-slate-950 dark:text-slate-100" onchange="setChartAxis('x',this.value)"></select></label>
+              <label class="flex items-center gap-1">Y:<select id="chartY" class="border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 bg-white dark:bg-slate-950 dark:text-slate-100" onchange="setChartAxis('y',this.value)"></select></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- EVIDENCE -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h2 class="font-bold text-lg text-slate-900 dark:text-slate-100">Evidence</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Attach or drop photos, circuit diagrams, or screenshots (auto-compressed for local storage).</p>
+          <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-5 text-center cursor-pointer hover:border-cyan-400 transition">
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Click to select images or drag &amp; drop here</span>
+            <span class="text-xs text-slate-400 dark:text-slate-500 mt-1">PNG, JPG, WebP supported</span>
+            <input id="files" type="file" accept="image/*" multiple class="hidden">
+          </label>
+          <div id="evidence" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4"></div>
+        </div>
+      </section>
+
+      <!-- LIVE A4 PREVIEW -->
+      <section class="preview-col xl:w-[47%]">
+        <div class="preview-wrap sticky top-[76px]">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">Live preview</span>
+              <h2 class="font-bold leading-tight text-slate-900 dark:text-slate-100">A4 Report</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-xs">
+                <button id="fontSansBtn" onclick="setFont('sans')" class="px-2.5 py-1 rounded-md">Sans</button>
+                <button id="fontSerifBtn" onclick="setFont('serif')" class="px-2.5 py-1 rounded-md">Serif</button>
+              </div>
+              <div class="text-right">
+                <div id="progress" class="text-xs font-semibold text-cyan-700 dark:text-cyan-400">0% complete</div>
+                <div class="w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-1"><div id="progressBar" class="h-full bg-cyan-500 transition-all" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div id="preview" class="paper rounded-lg p-8 md:p-12 mx-auto"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+<script>
+const STORAGE_KEY = "labscribe_mvp";
+const DEFAULT_HEADERS = {
+  lab: ["Trial", "Voltage (V)", "Current (A)"],
+  project: ["Metric", "Observed", "Target / Note"]
+};
+
+function defaultState(m = "lab") {
+  return {
+    mode: m,
+    title: "",
+    student: "",
+    course: "",
+    date: new Date().toISOString().slice(0, 10),
+    instructor: "",
+    apparatus: "",
+    aim: "",
+    method: "",
+    results: "",
+    conclusion: "",
+    obs: [],
+    headers: { lab: [...DEFAULT_HEADERS.lab], project: [...DEFAULT_HEADERS.project] },
+    rows: [["", "", ""], ["", "", ""]],
+    chart: { enabled: false, xCol: 1, yCol: 2 },
+    evidence: [],
+    font: "sans"
+  };
+}
+
+let S = defaultState();
+const $ = id => document.getElementById(id);
+const TEXT_FIELDS = ["title", "student", "course", "date", "instructor", "apparatus", "aim", "method", "results", "conclusion"];
+const PROGRESS_KEYS = ["title", "student", "course", "date", "aim", "method", "results", "conclusion"];
+
+function esc(x) {
+  return String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+}
+
+function activeHeaders() {
+  if (!S.headers || !Array.isArray(S.headers[S.mode])) {
+    S.headers = { lab: [...DEFAULT_HEADERS.lab], project: [...DEFAULT_HEADERS.project] };
+  }
+  return S.headers[S.mode];
+}
+
+function normalizeRows() {
+  const cols = activeHeaders().length;
+  if (!Array.isArray(S.rows) || !S.rows.length) S.rows = [Array(cols).fill("")];
+  S.rows = S.rows.map(r => {
+    const row = Array.isArray(r) ? r.slice(0, cols) : [];
+    while (row.length < cols) row.push("");
+    return row;
+  });
+  if (!S.chart) S.chart = { enabled: false, xCol: 0, yCol: Math.min(1, cols - 1) };
+  S.chart.xCol = Math.max(0, Math.min(Number(S.chart.xCol) || 0, cols - 1));
+  S.chart.yCol = Math.max(0, Math.min(Number(S.chart.yCol) || 0, cols - 1));
+}
+
+function hasSavedContent(state) {
+  if (!state) return false;
+  return Boolean(
+    state.title || state.student || state.course || state.instructor ||
+    state.apparatus || state.aim || state.method || state.results || state.conclusion ||
+    (state.obs && state.obs.length) ||
+    (state.evidence && state.evidence.length) ||
+    (state.rows && state.rows.some(r => r.some(c => String(c || "").trim())))
+  );
+}
+
+function openWorkspace() {
+  $("landing").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  if (!S.date) S.date = new Date().toISOString().slice(0, 10);
+  mode(S.mode || "lab", true);
+  renderAll();
+}
+
+function startNew(m) {
+  if (hasSavedContent(S) && !confirm("Start a fresh report? Your current unsaved/draft changes will be replaced.")) return;
+  S = defaultState(m);
+  openWorkspace();
+  persist(false);
+}
+
+function resumeDraft() {
+  openWorkspace();
+}
+
+function goHome() {
+  $("app").classList.add("hidden");
+  $("landing").classList.remove("hidden");
+  $("resumeBtn").classList.toggle("hidden", !hasSavedContent(S));
+}
+
+const THEME_KEY = "labscribe_theme";
+const SUN_ICON = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const MOON_ICON = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+
+function isDark() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function renderThemeButtons() {
+  const dark = isDark();
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.innerHTML = dark ? `${SUN_ICON}<span>Light</span>` : `${MOON_ICON}<span>Dark</span>`;
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+  });
+}
+
+function toggleTheme() {
+  const nextDark = !isDark();
+  document.documentElement.classList.toggle("dark", nextDark);
+  try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch {}
+  renderThemeButtons();
+}
+
+function mode(m, skipRender = false) {
+  S.mode = m === "project" ? "project" : "lab";
+  const activeCls = "px-3 py-1.5 rounded-md text-sm font-medium bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white";
+  const idleCls = "px-3 py-1.5 rounded-md text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200";
+  $("labBtn").className = S.mode === "lab" ? activeCls : idleCls;
+  $("projBtn").className = S.mode === "project" ? activeCls : idleCls;
+  $("aimLabel").textContent = S.mode === "lab" ? "Aim / Objective" : "Project Objective";
+  $("apparatusLabel").innerHTML = (S.mode === "lab" ? "Apparatus / Equipment" : "Tech Stack / Tools") + ' <span class="font-normal text-slate-400 dark:text-slate-500">(optional — hidden if empty)</span>';
+  $("dataTitle").textContent = S.mode === "lab" ? "Experimental data" : "Project metrics";
+  normalizeRows();
+  if (!skipRender) {
+    renderTable();
+    renderChartControls();
+    renderPreview();
+    persist(false);
+  }
+}
+
+function setFont(f) {
+  S.font = f === "serif" ? "serif" : "sans";
+  renderFontToggle();
+  renderPreview();
+  persist(false);
+}
+
+function renderFontToggle() {
+  const on = "px-2.5 py-1 rounded-md bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-medium";
+  const off = "px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200";
+  $("fontSansBtn").className = S.font === "serif" ? off : on;
+  $("fontSerifBtn").className = S.font === "serif" ? on : off;
+  $("preview").classList.toggle("serif", S.font === "serif");
+}
+
+function bind() {
+  TEXT_FIELDS.forEach(id => {
+    $(id).oninput = () => {
+      S[id] = $(id).value;
+      renderPreview();
+      persist(false);
+    };
+  });
+
+  const handleFiles = fileList => {
+    [...fileList].forEach(f => {
+      if (!f.type.startsWith("image/")) return;
+      compressImage(f, url => {
+        const cleanName = f.name.replace(/\.[^.]+$/, "");
+        S.evidence.push({ name: f.name, caption: cleanName, url });
+        renderEvidence();
+        renderPreview();
+        persist(false);
+      });
+    });
+  };
+
+  $("files").onchange = e => {
+    handleFiles(e.target.files);
+    e.target.value = "";
+  };
+
+  const dz = $("dropZone");
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drop-active"); };
+  dz.ondragleave = () => dz.classList.remove("drop-active");
+  dz.ondrop = e => {
+    e.preventDefault();
+    dz.classList.remove("drop-active");
+    handleFiles(e.dataTransfer.files);
+  };
+}
+
+function compressImage(file, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1400;
+      const needsResize = img.width > maxDim || img.height > maxDim || file.size > 450000;
+      if (!needsResize) {
+        cb(reader.result);
+        return;
+      }
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      cb(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => cb(reader.result);
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addObs() {
+  S.obs.push({ t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), x: "" });
+  renderObs();
+  renderPreview();
+  persist(false);
+  const inputs = $("obs").querySelectorAll("textarea");
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function updateObs(i, key, val) {
+  S.obs[i][key] = val;
+  renderPreview();
+  persist(false);
+}
+
+function removeObs(i) {
+  S.obs.splice(i, 1);
+  renderObs();
+  renderPreview();
+  persist(false);
+}
+
+function addRow() {
+  S.rows.push(Array(activeHeaders().length).fill(""));
+  renderTable();
+  renderPreview();
+  persist(false);
+}
+
+function removeRow(i) {
+  S.rows.splice(i, 1);
+  if (!S.rows.length) S.rows.push(Array(activeHeaders().length).fill(""));
+  renderTable();
+  renderPreview();
+  persist(false);
+}
+
+function addCol() {
+  const h = activeHeaders();
+  if (h.length >= 7) { toast("Maximum 7 columns supported."); return; }
+  h.push("Column " + (h.length + 1));
+  S.rows.forEach(r => r.push(""));
+  renderTable();
+  renderChartControls();
+  renderPreview();
+  persist(false);
+}
+
+function removeCol(j) {
+  const h = activeHeaders();
+  if (h.length <= 1) return;
+  h.splice(j, 1);
+  S.rows.forEach(r => r.splice(j, 1));
+  normalizeRows();
+  renderTable();
+  renderChartControls();
+  renderPreview();
+  persist(false);
+}
+
+function updateHeader(j, val) {
+  activeHeaders()[j] = val;
+  renderChartControls();
+  renderPreview();
+  persist(false);
+}
+
+function updateCell(i, j, val) {
+  S.rows[i][j] = val;
+  renderPreview();
+  persist(false);
+}
+
+function handleTablePaste(e, startRow, startCol) {
+  const text = (e.clipboardData || window.clipboardData).getData("text");
+  if (!text || (!text.includes("\t") && !text.includes("\n"))) return;
+  e.preventDefault();
+  const parsed = text.trim().split(/\r?\n/).map(line => line.split(/\t|,/));
+  const h = activeHeaders();
+  const neededCols = Math.min(7, startCol + Math.max(...parsed.map(r => r.length)));
+  while (h.length < neededCols) {
+    h.push("Column " + (h.length + 1));
+    S.rows.forEach(r => r.push(""));
+  }
+  while (S.rows.length < startRow + parsed.length) {
+    S.rows.push(Array(h.length).fill(""));
+  }
+  parsed.forEach((vals, rOff) => {
+    vals.forEach((val, cOff) => {
+      if (startCol + cOff < h.length) S.rows[startRow + rOff][startCol + cOff] = val.trim();
+    });
+  });
+  renderTable();
+  renderChartControls();
+  renderPreview();
+  persist(false);
+  toast("Pasted " + parsed.length + " row(s)");
+}
+
+function toggleChart(enabled) {
+  S.chart.enabled = enabled;
+  renderChartControls();
+  renderPreview();
+  persist(false);
+}
+
+function setChartAxis(axis, idx) {
+  if (axis === "x") S.chart.xCol = Number(idx);
+  else S.chart.yCol = Number(idx);
+  renderPreview();
+  persist(false);
+}
+
+function moveEvidence(i, dir) {
+  const target = i + dir;
+  if (target < 0 || target >= S.evidence.length) return;
+  [S.evidence[i], S.evidence[target]] = [S.evidence[target], S.evidence[i]];
+  renderEvidence();
+  renderPreview();
+  persist(false);
+}
+
+function updateCaption(i, val) {
+  S.evidence[i].caption = val;
+  renderPreview();
+  persist(false);
+}
+
+function removeEvidence(i) {
+  S.evidence.splice(i, 1);
+  renderEvidence();
+  renderPreview();
+  persist(false);
+}
+
+function renderAll() {
+  TEXT_FIELDS.forEach(id => {
+    if ($(id)) $(id).value = S[id] || "";
+  });
+  renderFontToggle();
+  renderObs();
+  renderTable();
+  renderChartControls();
+  renderEvidence();
+  renderPreview();
+}
+
+function renderObs() {
+  $("obs").innerHTML = S.obs.length
+    ? S.obs.map((o, i) => `
+      <div class="flex gap-2 mb-2 items-start">
+        <input class="field w-28 shrink-0" value="${esc(o.t)}" oninput="updateObs(${i},'t',this.value)" placeholder="Time">
+        <textarea class="area flex-1" rows="1" oninput="updateObs(${i},'x',this.value)" placeholder="Observation note...">${esc(o.x)}</textarea>
+        <button onclick="removeObs(${i})" class="px-2 py-2 text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400" title="Remove">×</button>
+      </div>`).join("")
+    : "<p class='text-sm text-slate-400 dark:text-slate-500'>No observations yet.</p>";
+}
+
+function renderTable() {
+  const h = activeHeaders();
+  $("thead").innerHTML = "<tr>" + h.map((col, j) => `
+    <th class="p-1 text-left">
+      <div class="flex items-center gap-1">
+        <input class="field text-xs font-semibold bg-slate-50 dark:bg-slate-800/70" value="${esc(col)}" oninput="updateHeader(${j},this.value)" placeholder="Header ${j + 1}">
+        ${h.length > 1 ? `<button onclick="removeCol(${j})" class="text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 px-1 text-xs" title="Remove column">×</button>` : ""}
+      </div>
+    </th>`).join("") + "<th class='w-7'></th></tr>";
+
+  $("tbody").innerHTML = S.rows.map((r, i) => `
+    <tr>
+      ${r.map((v, j) => `<td class="p-1"><input class="field" value="${esc(v)}" oninput="updateCell(${i},${j},this.value)" onpaste="handleTablePaste(event,${i},${j})"></td>`).join("")}
+      <td class="text-center"><button onclick="removeRow(${i})" class="text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 px-1.5" title="Remove row">×</button></td>
+    </tr>`).join("");
+}
+
+function renderChartControls() {
+  const h = activeHeaders();
+  $("chartToggle").checked = Boolean(S.chart && S.chart.enabled);
+  $("chartControls").classList.toggle("hidden", !S.chart?.enabled);
+  const opts = (sel) => h.map((col, idx) => `<option value="${idx}" ${idx === sel ? "selected" : ""}>${esc(col || "Col " + (idx + 1))}</option>`).join("");
+  $("chartX").innerHTML = opts(S.chart.xCol);
+  $("chartY").innerHTML = opts(S.chart.yCol);
+}
+
+function renderEvidence() {
+  $("evidence").innerHTML = S.evidence.map((x, i) => `
+    <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-2 bg-slate-50 dark:bg-slate-800/60">
+      <div class="relative">
+        <img src="${x.url}" class="w-full aspect-square object-cover rounded-lg bg-white dark:bg-slate-900">
+        <div class="absolute top-1.5 right-1.5 flex gap-1">
+          ${i > 0 ? `<button onclick="moveEvidence(${i},-1)" class="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 rounded-full w-6 h-6 shadow text-xs hover:bg-slate-100 dark:hover:bg-slate-800" title="Move left">←</button>` : ""}
+          ${i < S.evidence.length - 1 ? `<button onclick="moveEvidence(${i},1)" class="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 rounded-full w-6 h-6 shadow text-xs hover:bg-slate-100 dark:hover:bg-slate-800" title="Move right">→</button>` : ""}
+          <button onclick="removeEvidence(${i})" class="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 rounded-full w-6 h-6 shadow text-xs hover:text-rose-600 dark:hover:text-rose-400" title="Remove">×</button>
+        </div>
+      </div>
+      <input class="field mt-2 text-xs py-1.5" value="${esc(x.caption ?? x.name)}" oninput="updateCaption(${i},this.value)" placeholder="Figure caption">
+    </div>`).join("");
+}
+
+function parseNum(v) {
+  const s = String(v ?? "").replace(/,/g, "").trim();
+  if (!s) return NaN;
+  return parseFloat(s);
+}
+
+function fmtTick(n) {
+  if (Math.abs(n) >= 1000 || (Math.abs(n) > 0 && Math.abs(n) < 0.01)) return n.toExponential(1);
+  return Number(n.toFixed(2)).toString();
+}
+
+function buildSVGChart() {
+  if (!S.chart?.enabled) return "";
+  const h = activeHeaders();
+  const xi = S.chart.xCol, yi = S.chart.yCol;
+  const pts = S.rows
+    .map(r => ({ x: parseNum(r[xi]), y: parseNum(r[yi]) }))
+    .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+
+  if (pts.length < 2) {
+    return `<p class="text-xs text-slate-400 italic mt-3">Enter at least 2 numeric rows in "${esc(h[xi] || "X")}" and "${esc(h[yi] || "Y")}" to render the chart.</p>`;
+  }
+
+  const W = 540, H = 220, padL = 52, padR = 20, padT = 18, padB = 38;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  let xMin = Math.min(...pts.map(p => p.x)), xMax = Math.max(...pts.map(p => p.x));
+  let yMin = Math.min(...pts.map(p => p.y)), yMax = Math.max(...pts.map(p => p.y));
+  if (xMin === xMax) { xMin -= 1; xMax += 1; }
+  if (yMin === yMax) { yMin -= 1; yMax += 1; }
+  const yPad = (yMax - yMin) * 0.08;
+  yMin = yMin >= 0 && yMin - yPad < 0 ? 0 : yMin - yPad;
+  yMax += yPad;
+
+  const sx = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
+  const sy = y => padT + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+  let grid = "";
+  for (let k = 0; k <= 4; k++) {
+    const gy = padT + (ph * k) / 4;
+    const yVal = yMax - ((yMax - yMin) * k) / 4;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-width="1"/>`;
+    grid += `<text x="${padL - 7}" y="${gy + 3}" text-anchor="end" font-size="9.5" fill="#64748b">${fmtTick(yVal)}</text>`;
+    const gx = padL + (pw * k) / 4;
+    const xVal = xMin + ((xMax - xMin) * k) / 4;
+    grid += `<text x="${gx}" y="${H - padB + 14}" text-anchor="middle" font-size="9.5" fill="#64748b">${fmtTick(xVal)}</text>`;
+  }
+
+  const poly = pts.map(p => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+  const dots = pts.map(p => `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.5" fill="#0891b2" stroke="#fff" stroke-width="1.2"/>`).join("");
+
+  return `
+    <div class="chart-box mt-4 border border-slate-200 rounded-lg p-3 bg-slate-50/40">
+      <div class="text-[11px] font-semibold text-slate-600 mb-1">${esc(h[yi] || "Y")} vs ${esc(h[xi] || "X")}</div>
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Data plot">
+        ${grid}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>
+        <polyline fill="none" stroke="#0891b2" stroke-width="2" points="${poly}"/>
+        ${dots}
+        <text x="${padL + pw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${esc(h[xi] || "X")}</text>
+      </svg>
+    </div>`;
+}
+
+function renderPreview() {
+  const filled = PROGRESS_KEYS.filter(k => String(S[k] || "").trim()).length;
+  const pct = Math.round((filled / PROGRESS_KEYS.length) * 100);
+  $("progress").textContent = pct + "% complete";
+  $("progressBar").style.width = pct + "%";
+
+  const headers = activeHeaders();
+  const nonEmptyRows = S.rows.filter(r => r.some(c => String(c || "").trim() !== ""));
+  const theadHtml = "<thead><tr>" + headers.map(h => `<th class="text-left font-semibold bg-slate-50 text-slate-700" style="border:1px solid #cbd5e1;padding:6px 8px">${esc(h || "—")}</th>`).join("") + "</tr></thead>";
+  const tbodyHtml = "<tbody>" + nonEmptyRows.map(r => "<tr>" + r.map(c => `<td style="border:1px solid #cbd5e1;padding:6px 8px">${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+
+  const nonEmptyObs = S.obs.filter(o => (o.t && o.t.trim()) || (o.x && o.x.trim()));
+  const obsHtml = nonEmptyObs.map(o => `<li><b>${esc(o.t)}</b> — ${esc(o.x)}</li>`).join("");
+
+  const metaParts = [S.student || "Student", S.course || "Course", S.date || "Date"];
+  if (S.instructor && S.instructor.trim()) metaParts.push(S.instructor.trim());
+
+  const sections = [];
+  sections.push({
+    title: S.mode === "lab" ? "Aim / Objective" : "Project Objective",
+    body: `<p class="whitespace-pre-line">${esc(S.aim || "—")}</p>`
+  });
+  if (S.apparatus && S.apparatus.trim()) {
+    sections.push({
+      title: S.mode === "lab" ? "Apparatus / Equipment" : "Tech Stack / Tools",
+      body: `<p class="whitespace-pre-line">${esc(S.apparatus)}</p>`
+    });
+  }
+  sections.push({
+    title: "Methodology / Procedure",
+    body: `<p class="whitespace-pre-line">${esc(S.method || "—")}</p>`
+  });
+  sections.push({
+    title: S.mode === "lab" ? "Experimental Data" : "Project Metrics",
+    body: (nonEmptyRows.length ? `<table class="w-full mt-2 border-collapse text-[13px]">${theadHtml}${tbodyHtml}</table>` : "<p>—</p>") + buildSVGChart()
+  });
+  sections.push({
+    title: "Results / Findings",
+    body: `<p class="whitespace-pre-line">${esc(S.results || "—")}</p>`
+  });
+  sections.push({
+    title: "Observations",
+    body: nonEmptyObs.length ? `<ul class="list-disc pl-5 space-y-1">${obsHtml}</ul>` : "<p>—</p>"
+  });
+  sections.push({
+    title: "Conclusion",
+    body: `<p class="whitespace-pre-line">${esc(S.conclusion || "—")}</p>`
+  });
+  if (S.evidence.length) {
+    sections.push({
+      title: "Evidence",
+      body: `<div class="grid grid-cols-2 gap-4 mt-2">${S.evidence.map((x, i) => `
+        <figure>
+          <img src="${x.url}" class="w-full max-h-52 object-cover rounded border border-slate-200">
+          <figcaption class="text-xs text-slate-500 mt-1">Figure ${i + 1}: ${esc(x.caption || x.name)}</figcaption>
+        </figure>`).join("")}</div>`
+    });
+  }
+
+  const sectionsHtml = sections.map((sec, idx) => `
+    <section>
+      <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 mb-1">${idx + 1}. ${sec.title}</h3>
+      ${sec.body}
+    </section>`).join("");
+
+  $("preview").innerHTML = `
+    <div class="text-center border-b border-slate-200 pb-5 mb-6">
+      <div class="text-xs uppercase tracking-[.25em] text-slate-500">${S.mode === "lab" ? "LABORATORY REPORT" : "PROJECT REPORT"}</div>
+      <h1 class="text-3xl font-bold mt-2 text-slate-900">${esc(S.title || "Untitled Report")}</h1>
+      <div class="text-sm text-slate-500 mt-3">${metaParts.map(esc).join(" • ")}</div>
+    </div>
+    <div class="space-y-5 text-[14px] leading-6 text-slate-800">${sectionsHtml}</div>
+    <div class="mt-10 pt-4 border-t border-slate-200 flex justify-between text-[10px] text-slate-400">
+      <span>Generated with LabScribe</span>
+      <span>${esc(S.date || "")}</span>
+    </div>`;
+}
+
+function persist(showToast = false) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    $("saveStatus").textContent = "Saved • " + time;
+    if (showToast) toast("Draft saved in browser (" + time + ")");
+  } catch (err) {
+    $("saveStatus").textContent = "Storage full — export JSON";
+    if (showToast) toast("Browser storage full. Use JSON export to save.");
+  }
+}
+
+function save(showToast = true) {
+  persist(showToast);
+}
+
+function clearDraft() {
+  if (!confirm("Clear all fields, observations, data, and images in this draft?")) return;
+  S = defaultState(S.mode);
+  renderAll();
+  persist(false);
+  toast("Draft cleared");
+}
+
+function sample() {
+  const isLab = S.mode === "lab";
+  S.title = isLab ? "Ohm’s Law Verification" : "QR-Based Attendance System";
+  S.student = "Athulya";
+  S.course = isLab ? "Engineering Physics (PHY101)" : "Computer Science & Engineering";
+  S.date = new Date().toISOString().slice(0, 10);
+  S.instructor = isLab ? "Prof. R. Menon" : "Team Alpha • Mentor: Dr. Nair";
+  S.apparatus = isLab
+    ? "10 Ω carbon resistor, regulated DC power supply (0–12 V), digital ammeter, digital voltmeter, connecting wires."
+    : "React frontend, Node.js/Express API, QRCode.js generator, mobile camera scanner.";
+  S.aim = isLab
+    ? "To verify Ohm’s law by studying the relationship between applied voltage and resulting current across a fixed resistor."
+    : "To design a fast, low-friction attendance workflow using dynamic QR codes and evaluate scan reliability.";
+  S.method = isLab
+    ? "1. Assemble the series circuit with the 10 Ω resistor, DC supply, and ammeter.\n2. Connect the voltmeter in parallel across the resistor.\n3. Increase DC voltage in 2 V steps and record steady-state current readings."
+    : "1. Generated time-bound session QR codes from the instructor dashboard.\n2. Tested mobile browser scanning with 30 sample student check-ins.\n3. Measured scan latency and verified duplicate check-in rejection.";
+  S.results = isLab
+    ? "Current increased linearly with applied voltage across the 2–10 V range, yielding an average resistance of ~9.8 Ω (within 2% of nominal)."
+    : "Median check-in time dropped to 1.8 seconds with 100% duplicate-scan blocking during the pilot trial.";
+  S.conclusion = isLab
+    ? "The experimental V–I curve confirms Ohm’s law within instrument tolerance across the tested operating range."
+    : "The QR attendance prototype is practical for classroom deployment and significantly reduces manual roll-call overhead.";
+  S.obs = isLab
+    ? [{ t: "10:12 AM", x: "Zero error checked on ammeter and voltmeter." }, { t: "10:18 AM", x: "Resistor temperature remained stable up to 10 V." }]
+    : [{ t: "10:12 AM", x: "QR rotation interval set to 15 seconds." }, { t: "10:18 AM", x: "Low-light scanning succeeded within 2 seconds." }];
+  S.headers[S.mode] = [...DEFAULT_HEADERS[S.mode]];
+  S.rows = isLab
+    ? [["1", "2", "0.20"], ["2", "4", "0.41"], ["3", "6", "0.61"], ["4", "8", "0.82"], ["5", "10", "1.01"]]
+    : [["Scan time", "1.8 s", "< 3 s"], ["Manual entry", "Eliminated", "Reduced"], ["Duplicate block", "100%", "100%"]];
+  S.chart = isLab ? { enabled: true, xCol: 1, yCol: 2 } : { enabled: false, xCol: 0, yCol: 1 };
+  renderAll();
+  persist(false);
+  toast("Loaded " + (isLab ? "Lab" : "Project") + " sample");
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function slugName() {
+  return (S.title || "labscribe-report").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "labscribe-report";
+}
+
+function exportJSON() {
+  downloadFile(slugName() + ".labscribe.json", JSON.stringify(S, null, 2), "application/json");
+  toast("Exported JSON backup");
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      S = Object.assign(defaultState(data.mode || "lab"), data);
+      normalizeRows();
+      openWorkspace();
+      persist(false);
+      toast("Imported report");
+    } catch {
+      toast("Invalid JSON file");
+    }
+  };
+  r.readAsText(file);
+}
+
+function exportMD() {
+  const h = activeHeaders();
+  const nonEmptyRows = S.rows.filter(r => r.some(c => String(c || "").trim()));
+  const mdTable = nonEmptyRows.length
+    ? "| " + h.join(" | ") + " |\n| " + h.map(() => "---").join(" | ") + " |\n" + nonEmptyRows.map(r => "| " + r.join(" | ") + " |").join("\n")
+    : "_No data recorded._";
+  const mdObs = S.obs.filter(o => o.t || o.x).map(o => `- **${o.t}** — ${o.x}`).join("\n") || "_No observations._";
+  const lines = [
+    `# ${S.title || "Untitled Report"}`,
+    `_${S.mode === "lab" ? "Laboratory Report" : "Project Report"} • ${[S.student, S.course, S.date, S.instructor].filter(Boolean).join(" • ")}_`,
+    "",
+    `## ${S.mode === "lab" ? "Aim / Objective" : "Project Objective"}`,
+    S.aim || "—",
+    ""
+  ];
+  if (S.apparatus && S.apparatus.trim()) {
+    lines.push(`## ${S.mode === "lab" ? "Apparatus / Equipment" : "Tech Stack / Tools"}`, S.apparatus, "");
+  }
+  lines.push(
+    "## Methodology / Procedure", S.method || "—", "",
+    `## ${S.mode === "lab" ? "Experimental Data" : "Project Metrics"}`, mdTable, "",
+    "## Results / Findings", S.results || "—", "",
+    "## Observations", mdObs, "",
+    "## Conclusion", S.conclusion || "—"
+  );
+  if (S.evidence.length) {
+    lines.push("", "## Evidence", ...S.evidence.map((x, i) => `- Figure ${i + 1}: ${x.caption || x.name}`));
+  }
+  downloadFile(slugName() + ".md", lines.join("\n"), "text/markdown");
+  toast("Exported Markdown");
+}
+
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    if (!$("app").classList.contains("hidden")) save(true);
+  }
+});
+
+window.onload = () => {
+  renderThemeButtons();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      S = Object.assign(defaultState(saved.mode || "lab"), saved);
+      normalizeRows();
+    } catch {}
+  }
+  bind();
+  if (hasSavedContent(S)) {
+    openWorkspace();
+  } else {
+    $("resumeBtn").classList.add("hidden");
+  }
+};
+</script>
+</body>
+</html>
