@@ -4,11 +4,12 @@
 
 ## Features
 
-- **Lab & Project Modes** — Switch between Laboratory Reports and Project Reports with tailored headings and table columns.
-- **Live A4 Preview** — Side-by-side WYSIWYG A4 preview with Sans/Serif typography toggle and completion tracker.
+- **Lab & Project Modes** — Switch between Laboratory Reports and Project Reports with tailored defaults.
+- **Custom Sections, Headings & Drag-and-Drop Order** — Add/delete custom text or table sections, rename any heading inline, and reorder sections via drag-and-drop or `↑`/`↓` controls.
+- **Live A4 Preview** — Side-by-side WYSIWYG A4 preview with a report font selector (Inter, IBM Plex Sans, Times New Roman, Source Serif 4, EB Garamond, Georgia, JetBrains Mono) and completion tracker.
 - **Timestamped Observations** — Log notes with automatic timestamps while you work.
-- **Flexible Data Tables + SVG Charting** — Edit headers, add/remove rows and columns, paste CSV/TSV rows from spreadsheets, and plot X–Y charts directly in the report.
-- **Image Evidence** — Drag-and-drop or upload photos/screenshots with automatic client-side compression, editable figure captions, and reordering.
+- **Flexible Data Tables + SVG Charting** — Add/delete up to 12 columns, rename headers, paste CSV/TSV rows from spreadsheets, and plot X–Y charts directly in the report.
+- **Image Evidence & Diagram Search** — Search Wikimedia Commons diagrams/photos directly in-app, paste screenshots or image URLs, or drag-and-drop/upload files with automatic compression, editable captions, and reordering.
 - **Export & Persistence** — Auto-saves to browser `localStorage`, supports JSON backup export/import, Markdown (`.md`) export, and clean A4 **Print / PDF**.
 - **Dark Mode** — Built-in light/dark theme toggle while keeping the A4 report sheet crisp white for accurate print preview.
 

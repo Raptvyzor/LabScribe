@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LabScribe — Engineering Report Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config={darkMode:"class"};
@@ -12,85 +15,95 @@ tailwind.config={darkMode:"class"};
 <style>
 :root{color-scheme:light}
 html.dark{color-scheme:dark}
-body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#f4f7fb;transition:background-color .2s,color .2s}
-html.dark body{background:#020617;color:#e2e8f0}
-.paper{width:794px;min-height:1123px;background:#fff;color:#1e293b;box-shadow:0 12px 40px rgba(15,23,42,.08)}
-html.dark .paper{box-shadow:0 18px 50px rgba(0,0,0,.55)}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#f5f6f8;color:#18181b;transition:background-color .15s,color .15s}
+html.dark body{background:#0c0d10;color:#e4e7ec}
+.paper{width:794px;min-height:1123px;background:#fff;color:#18181b;box-shadow:0 8px 30px rgba(0,0,0,.07);border:1px solid #e4e6eb}
+html.dark .paper{box-shadow:0 24px 60px rgba(0,0,0,.6);border-color:rgba(255,255,255,.08)}
 .paper.serif{font-family:Georgia,"Times New Roman",serif}
-.field,.area{width:100%;border:1px solid #dbe2ea;border-radius:10px;padding:9px 12px;outline:0;font-size:14px;background:#fff;color:#0f172a;transition:border-color .15s,box-shadow .15s,background-color .15s}
-html.dark .field,html.dark .area{border-color:#334155;background:#0f172a;color:#f1f5f9}
-html.dark .field::placeholder,html.dark .area::placeholder{color:#64748b}
-.field:focus,.area:focus{border-color:#06b6d4;box-shadow:0 0 0 3px rgba(6,182,212,.14)}
-html.dark .field:focus,html.dark .area:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.field,.area{width:100%;border:1px solid #d8dce3;border-radius:8px;padding:8px 11px;outline:0;font-size:14px;background:#fff;color:#18181b;transition:border-color .15s,box-shadow .15s,background-color .15s}
+html.dark .field,html.dark .area{border-color:#2a2e38;background:#0f1115;color:#e4e7ec}
+html.dark .field::placeholder,html.dark .area::placeholder{color:#666d7a}
+.field:focus,.area:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+html.dark .field:focus,html.dark .area:focus{border-color:#528bff;box-shadow:0 0 0 3px rgba(82,139,255,.16)}
 .area{resize:vertical}
-.label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}
-html.dark .label{color:#94a3b8}
-.drop-active{border-color:#06b6d4!important;background:#ecfeff!important}
-html.dark .drop-active{border-color:#22d3ee!important;background:rgba(8,145,178,.15)!important}
+.label{display:block;font-size:12px;font-weight:600;color:#525866;margin-bottom:5px}
+html.dark .label{color:#9ca3af}
+.heading-input{background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px;margin-left:-6px;font-weight:700;font-size:15px;color:#18181b;outline:0;min-width:140px;transition:border-color .15s,background-color .15s}
+.heading-input:hover{border-color:#d8dce3;background:#f8f9fb}
+.heading-input:focus{border-color:#2563eb;background:#fff}
+html.dark .heading-input{color:#f4f4f5}
+html.dark .heading-input:hover{border-color:#2a2e38;background:#1b1e24}
+html.dark .heading-input:focus{border-color:#528bff;background:#0f1115}
+.drop-active{border-color:#2563eb!important;background:#eff6ff!important}
+html.dark .drop-active{border-color:#528bff!important;background:rgba(59,130,246,.1)!important}
+.sec-drop-top{box-shadow:0 -2px 0 0 #2563eb}
+.sec-drop-bottom{box-shadow:0 2px 0 0 #2563eb}
+html.dark .sec-drop-top{box-shadow:0 -2px 0 0 #60a5fa}
+html.dark .sec-drop-bottom{box-shadow:0 2px 0 0 #60a5fa}
 @media(max-width:900px){.paper{width:100%;min-height:auto}}
 @media print{
   @page{size:A4;margin:14mm}
-  html,body{background:#fff!important;color:#1e293b!important}
+  html,body{background:#fff!important;color:#18181b!important}
   .no-print{display:none!important}
   .workspace{max-width:none!important;padding:0!important;margin:0!important}
   .preview-col{width:100%!important}
   .preview-wrap{position:static!important}
-  .paper{box-shadow:none!important;width:100%!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+  .paper{box-shadow:none!important;border:none!important;width:100%!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important}
   figure,tr,.chart-box{break-inside:avoid}
   h3{break-after:avoid}
 }
 </style>
 </head>
-<body class="text-slate-800 dark:text-slate-200">
+<body class="antialiased">
 
 <!-- LANDING -->
 <div id="landing" class="no-print min-h-screen flex items-center justify-center p-5">
-  <div class="max-w-5xl w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
-    <div class="p-8 md:p-12 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white relative">
-      <div class="flex items-center justify-between gap-3 mb-6">
-        <div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full text-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Engineering &amp; Academic Report Builder
-        </div>
-        <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition" title="Toggle dark mode"></button>
+  <div class="max-w-4xl w-full bg-white dark:bg-[#14161a] rounded-2xl border border-zinc-200 dark:border-[#23262e] shadow-sm overflow-hidden">
+    <div class="p-8 md:p-12 border-b border-zinc-200 dark:border-[#23262e]">
+      <div class="flex items-center justify-between gap-3 mb-7">
+        <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-zinc-50 dark:bg-[#1b1e24] text-xs font-medium text-zinc-600 dark:text-zinc-300">
+          Engineering &amp; Academic Report Builder
+        </span>
+        <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#1b1e24] hover:bg-zinc-50 dark:hover:bg-[#232730] text-xs font-medium text-zinc-700 dark:text-zinc-200 transition"></button>
       </div>
-      <h1 class="text-5xl md:text-6xl font-bold tracking-tight">Lab<span class="text-cyan-300">Scribe</span></h1>
-      <p class="mt-4 text-slate-300 max-w-2xl text-lg">Capture your work as you do it. Turn observations, tabular data, charts and visual evidence into a clean, print-ready A4 report.</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <button id="resumeBtn" onclick="resumeDraft()" class="hidden px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-semibold transition">Resume Saved Draft</button>
-        <button onclick="startNew('lab')" class="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold transition">Create Lab Report</button>
-        <button onclick="startNew('project')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 font-semibold transition">Create Project Report</button>
-        <label class="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-semibold cursor-pointer transition">
+      <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Lab<span class="text-blue-600 dark:text-blue-400">Scribe</span></h1>
+      <p class="mt-3 text-zinc-600 dark:text-zinc-400 max-w-2xl text-base md:text-lg leading-relaxed">Capture observations, structured data, plots, and visual evidence as you work—then reorder sections, customize headings, and print a clean A4 report.</p>
+      <div class="mt-8 flex flex-wrap gap-2.5">
+        <button id="resumeBtn" onclick="resumeDraft()" class="hidden px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Resume Saved Draft</button>
+        <button onclick="startNew('lab')" class="px-4 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-sm font-semibold transition">Create Lab Report</button>
+        <button onclick="startNew('project')" class="px-4 py-2.5 rounded-lg border border-zinc-300 dark:border-[#2e333d] bg-white dark:bg-[#1b1e24] hover:bg-zinc-50 dark:hover:bg-[#232730] text-zinc-800 dark:text-zinc-100 text-sm font-semibold transition">Create Project Report</button>
+        <label class="px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-zinc-600 dark:text-zinc-300 text-sm font-medium cursor-pointer transition">
           Import JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
         </label>
       </div>
     </div>
-    <div class="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800">
-      <div class="p-6"><b class="text-slate-900 dark:text-slate-100">Capture Live</b><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Log timestamped observations, readings and photos while working.</p></div>
-      <div class="p-6"><b class="text-slate-900 dark:text-slate-100">Plot &amp; Structure</b><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Flexible data tables with instant SVG plotting and organized sections.</p></div>
-      <div class="p-6"><b class="text-slate-900 dark:text-slate-100">Export &amp; Print</b><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Print to clean A4 PDF, or export Markdown and JSON backups.</p></div>
+    <div class="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-[#23262e] bg-zinc-50/50 dark:bg-[#101216]">
+      <div class="p-6"><b class="text-sm text-zinc-900 dark:text-zinc-100">Capture Live</b><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Log timestamped observations, readings, and photos while working.</p></div>
+      <div class="p-6"><b class="text-sm text-zinc-900 dark:text-zinc-100">Custom Structure</b><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Rename any section heading, drag-and-drop to reorder, and plot X–Y charts.</p></div>
+      <div class="p-6"><b class="text-sm text-zinc-900 dark:text-zinc-100">Export &amp; Print</b><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Print clean A4 PDFs or export Markdown and JSON backups.</p></div>
     </div>
   </div>
 </div>
 
 <!-- WORKSPACE -->
 <div id="app" class="hidden min-h-screen">
-  <header class="no-print sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-[1540px] mx-auto px-4 md:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+  <header class="no-print sticky top-0 z-20 bg-white/95 dark:bg-[#14161a]/95 backdrop-blur border-b border-zinc-200 dark:border-[#23262e]">
+    <div class="max-w-[1540px] mx-auto px-4 md:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <button onclick="goHome()" class="font-bold text-xl tracking-tight text-slate-900 dark:text-white hover:opacity-80 transition" title="Back to start screen">Lab<span class="text-cyan-600 dark:text-cyan-400">Scribe</span></button>
-        <span id="saveStatus" class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">Auto-saved</span>
+        <button onclick="goHome()" class="font-bold text-lg tracking-tight text-zinc-900 dark:text-zinc-100 hover:opacity-80 transition" title="Back to start screen">Lab<span class="text-blue-600 dark:text-blue-400">Scribe</span></button>
+        <span id="saveStatus" class="text-xs text-zinc-400 dark:text-zinc-500 hidden sm:inline">Auto-saved</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Toggle dark mode"></button>
-        <button onclick="sample()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Sample</button>
-        <button onclick="clearDraft()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/60 dark:hover:text-rose-300 dark:hover:border-rose-800 transition">Clear</button>
-        <label class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition"></button>
+        <button onclick="sample()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition">Sample</button>
+        <button onclick="clearDraft()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 transition">Clear</button>
+        <label class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] cursor-pointer transition">
           Import<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
         </label>
-        <button onclick="exportJSON()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Download backup JSON">JSON</button>
-        <button onclick="exportMD()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Download Markdown">MD</button>
-        <button onclick="save(true)" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Save</button>
-        <button onclick="window.print()" class="text-xs sm:text-sm px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-cyan-500 dark:hover:bg-cyan-400 text-white dark:text-slate-950 font-medium transition">Print / PDF</button>
+        <button onclick="exportJSON()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition" title="Download JSON backup">JSON</button>
+        <button onclick="exportMD()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition" title="Download Markdown">MD</button>
+        <button onclick="save(true)" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition">Save</button>
+        <button onclick="window.print()" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold transition">Print / PDF</button>
       </div>
     </div>
   </header>
@@ -98,15 +111,15 @@ html.dark .drop-active{border-color:#22d3ee!important;background:rgba(8,145,178,
   <main class="workspace max-w-[1540px] mx-auto p-4 md:p-6">
     <div class="flex flex-col xl:flex-row gap-6">
       <!-- EDITOR -->
-      <section class="no-print xl:w-[53%] space-y-5">
+      <section class="no-print xl:w-[53%] space-y-4">
 
         <!-- SETUP -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="bg-white dark:bg-[#14161a] border border-zinc-200 dark:border-[#23262e] rounded-xl p-5">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <div><h2 class="font-bold text-lg text-slate-900 dark:text-slate-100">Report setup</h2><p class="text-sm text-slate-500 dark:text-slate-400">Choose your report type and enter metadata.</p></div>
-            <div class="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-              <button id="labBtn" onclick="mode('lab')" class="px-3 py-1.5 rounded-md text-sm font-medium transition">Lab</button>
-              <button id="projBtn" onclick="mode('project')" class="px-3 py-1.5 rounded-md text-sm font-medium transition">Project</button>
+            <div><h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">Report setup</h2><p class="text-xs text-zinc-500 dark:text-zinc-400">Select report type and enter metadata.</p></div>
+            <div class="flex bg-zinc-100 dark:bg-[#1b1e24] border border-zinc-200/70 dark:border-[#2a2e38] rounded-lg p-0.5">
+              <button id="labBtn" onclick="mode('lab')" class="px-3 py-1 rounded-md text-xs font-medium transition">Lab</button>
+              <button id="projBtn" onclick="mode('project')" class="px-3 py-1 rounded-md text-xs font-medium transition">Project</button>
             </div>
           </div>
           <div class="grid md:grid-cols-2 gap-3">
@@ -114,82 +127,44 @@ html.dark .drop-active{border-color:#22d3ee!important;background:rgba(8,145,178,
             <div><span class="label">Student / Author</span><input id="student" class="field" placeholder="Name / Roll No."></div>
             <div><span class="label">Course / Class</span><input id="course" class="field" placeholder="e.g. Engineering Physics (PHY101)"></div>
             <div><span class="label">Date</span><input id="date" type="date" class="field"></div>
-            <div><span class="label">Instructor / Team <span class="font-normal text-slate-400 dark:text-slate-500">(optional)</span></span><input id="instructor" class="field" placeholder="Guide, faculty, or team members"></div>
+            <div><span class="label">Instructor / Team <span class="font-normal text-zinc-400 dark:text-zinc-500">(optional)</span></span><input id="instructor" class="field" placeholder="Guide, faculty, or team members"></div>
           </div>
         </div>
 
-        <!-- CORE SECTIONS -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <h2 class="font-bold text-lg text-slate-900 dark:text-slate-100 mb-4">Core sections</h2>
-          <div class="space-y-3.5">
-            <div><span id="aimLabel" class="label">Aim / Objective</span><textarea id="aim" class="area" rows="2" placeholder="What are you trying to determine or build?"></textarea></div>
-            <div><span id="apparatusLabel" class="label">Apparatus / Components <span class="font-normal text-slate-400 dark:text-slate-500">(optional — hidden if empty)</span></span><textarea id="apparatus" class="area" rows="2" placeholder="List equipment, components, software, or tools used."></textarea></div>
-            <div><span class="label">Methodology / Procedure</span><textarea id="method" class="area" rows="3" placeholder="Describe the method, steps or approach."></textarea></div>
-            <div><span class="label">Results / Findings</span><textarea id="results" class="area" rows="3" placeholder="Record the important results or findings."></textarea></div>
-            <div><span class="label">Conclusion</span><textarea id="conclusion" class="area" rows="2" placeholder="What did you conclude?"></textarea></div>
+        <!-- SECTIONS TOOLBAR -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
+          <div>
+            <h2 class="font-semibold text-sm text-zinc-800 dark:text-zinc-200">Report sections</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Rename any heading, drag <span class="font-mono">⋮⋮</span> or use ↑↓ to reorder, or add/delete sections.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="addCustomSection('text')" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-medium hover:opacity-90 transition">+ Add section</button>
+            <button onclick="addCustomSection('table')" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] font-medium transition">+ Add table</button>
+            <button id="collapseAllBtn" onclick="toggleCollapseAll()" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] transition">Collapse all</button>
+            <button onclick="resetLayout()" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] transition" title="Restore default sections, order and headings for current mode">Reset layout</button>
           </div>
         </div>
 
-        <!-- OBSERVATIONS -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <div class="flex justify-between items-center mb-3">
-            <div><h2 class="font-bold text-lg text-slate-900 dark:text-slate-100">Live observations</h2><p class="text-sm text-slate-500 dark:text-slate-400">Capture timestamped notes while you work.</p></div>
-            <button onclick="addObs()" class="px-3 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:hover:bg-cyan-900/70 dark:text-cyan-300 text-sm font-semibold transition">+ Add note</button>
-          </div>
-          <div id="obs"></div>
-        </div>
-
-        <!-- DATA TABLE + CHART -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-            <div><h2 id="dataTitle" class="font-bold text-lg text-slate-900 dark:text-slate-100">Experimental data</h2><p class="text-sm text-slate-500 dark:text-slate-400">Edit column headers, values, or paste spreadsheet rows.</p></div>
-            <div class="flex gap-2">
-              <button onclick="addCol()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm transition">+ Col</button>
-              <button onclick="addRow()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm transition">+ Row</button>
-            </div>
-          </div>
-          <div class="overflow-auto"><table class="w-full text-sm"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3 text-sm">
-            <label class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
-              <input id="chartToggle" type="checkbox" class="rounded accent-cyan-600 dark:accent-cyan-400" onchange="toggleChart(this.checked)">
-              Plot chart in report
-            </label>
-            <div id="chartControls" class="hidden flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-              <label class="flex items-center gap-1">X:<select id="chartX" class="border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 bg-white dark:bg-slate-950 dark:text-slate-100" onchange="setChartAxis('x',this.value)"></select></label>
-              <label class="flex items-center gap-1">Y:<select id="chartY" class="border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 bg-white dark:bg-slate-950 dark:text-slate-100" onchange="setChartAxis('y',this.value)"></select></label>
-            </div>
-          </div>
-        </div>
-
-        <!-- EVIDENCE -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <h2 class="font-bold text-lg text-slate-900 dark:text-slate-100">Evidence</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Attach or drop photos, circuit diagrams, or screenshots (auto-compressed for local storage).</p>
-          <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-5 text-center cursor-pointer hover:border-cyan-400 transition">
-            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Click to select images or drag &amp; drop here</span>
-            <span class="text-xs text-slate-400 dark:text-slate-500 mt-1">PNG, JPG, WebP supported</span>
-            <input id="files" type="file" accept="image/*" multiple class="hidden">
-          </label>
-          <div id="evidence" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4"></div>
-        </div>
+        <!-- DYNAMIC REORDERABLE SECTIONS -->
+        <div id="sectionsContainer" class="space-y-3"></div>
       </section>
 
       <!-- LIVE A4 PREVIEW -->
       <section class="preview-col xl:w-[47%]">
-        <div class="preview-wrap sticky top-[76px]">
+        <div class="preview-wrap sticky top-[72px]">
           <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">Live preview</span>
-              <h2 class="font-bold leading-tight text-slate-900 dark:text-slate-100">A4 Report</h2>
+              <span class="text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold">Live preview</span>
+              <h2 class="font-semibold leading-tight text-zinc-900 dark:text-zinc-100">A4 Report</h2>
             </div>
             <div class="flex items-center gap-3">
-              <div class="flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-xs">
-                <button id="fontSansBtn" onclick="setFont('sans')" class="px-2.5 py-1 rounded-md">Sans</button>
-                <button id="fontSerifBtn" onclick="setFont('serif')" class="px-2.5 py-1 rounded-md">Serif</button>
-              </div>
+              <label class="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <span>Font</span>
+                <select id="fontSelect" onchange="setFont(this.value)" class="border border-zinc-200 dark:border-[#2a2e38] rounded-lg px-2.5 py-1.5 bg-white dark:bg-[#14161a] text-zinc-800 dark:text-zinc-200 text-xs font-medium outline-none focus:border-blue-500"></select>
+              </label>
               <div class="text-right">
-                <div id="progress" class="text-xs font-semibold text-cyan-700 dark:text-cyan-400">0% complete</div>
-                <div class="w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-1"><div id="progressBar" class="h-full bg-cyan-500 transition-all" style="width:0%"></div></div>
+                <div id="progress" class="text-xs font-medium text-zinc-700 dark:text-zinc-300">0% complete</div>
+                <div class="w-24 h-1.5 bg-zinc-200 dark:bg-[#23262e] rounded-full overflow-hidden mt-1"><div id="progressBar" class="h-full bg-blue-600 dark:bg-blue-400 transition-all" style="width:0%"></div></div>
               </div>
             </div>
           </div>
@@ -201,13 +176,48 @@ html.dark .drop-active{border-color:#22d3ee!important;background:rgba(8,145,178,
 </div>
 
 <!-- TOAST -->
-<div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+<div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-zinc-900 dark:bg-[#1b1e24] border border-zinc-800 dark:border-[#2e333d] text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg"></div>
 
 <script>
 const STORAGE_KEY = "labscribe_mvp";
+const THEME_KEY = "labscribe_theme";
+
+const SECTION_KEYS = ["aim", "apparatus", "method", "data", "results", "obs", "conclusion", "evidence"];
+
+const DEFAULT_HEADINGS = {
+  lab: {
+    aim: "Aim / Objective",
+    apparatus: "Apparatus / Equipment",
+    method: "Methodology / Procedure",
+    data: "Experimental Data",
+    results: "Results / Findings",
+    obs: "Observations",
+    conclusion: "Conclusion",
+    evidence: "Evidence"
+  },
+  project: {
+    aim: "Project Objective",
+    apparatus: "Tech Stack / Tools",
+    method: "Methodology / Approach",
+    data: "Project Metrics",
+    results: "Results / Findings",
+    obs: "Observations",
+    conclusion: "Conclusion",
+    evidence: "Evidence"
+  }
+};
+
 const DEFAULT_HEADERS = {
   lab: ["Trial", "Voltage (V)", "Current (A)"],
   project: ["Metric", "Observed", "Target / Note"]
+};
+
+const SECTION_META = {
+  aim: { placeholder: "What are you trying to determine or build?", rows: 2 },
+  apparatus: { placeholder: "List equipment, components, software, or tools used.", rows: 2, optional: true },
+  method: { placeholder: "Describe the method, steps, or approach.", rows: 3 },
+  results: { placeholder: "Record the important results or findings.", rows: 3 },
+  conclusion: { placeholder: "What did you conclude?", rows: 2 }
 };
 
 function defaultState(m = "lab") {
@@ -225,6 +235,12 @@ function defaultState(m = "lab") {
     conclusion: "",
     obs: [],
     headers: { lab: [...DEFAULT_HEADERS.lab], project: [...DEFAULT_HEADERS.project] },
+    headings: {
+      lab: { ...DEFAULT_HEADINGS.lab },
+      project: { ...DEFAULT_HEADINGS.project }
+    },
+    order: [...SECTION_KEYS],
+    custom: {},
     rows: [["", "", ""], ["", "", ""]],
     chart: { enabled: false, xCol: 1, yCol: 2 },
     evidence: [],
@@ -233,82 +249,15 @@ function defaultState(m = "lab") {
 }
 
 let S = defaultState();
+let collapsedSections = {};
+let dragSrcKey = null;
+
 const $ = id => document.getElementById(id);
-const TEXT_FIELDS = ["title", "student", "course", "date", "instructor", "apparatus", "aim", "method", "results", "conclusion"];
+const META_FIELDS = ["title", "student", "course", "date", "instructor"];
 const PROGRESS_KEYS = ["title", "student", "course", "date", "aim", "method", "results", "conclusion"];
 
-function esc(x) {
-  return String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
-}
-
-let toastTimer;
-function toast(msg) {
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
-}
-
-function activeHeaders() {
-  if (!S.headers || !Array.isArray(S.headers[S.mode])) {
-    S.headers = { lab: [...DEFAULT_HEADERS.lab], project: [...DEFAULT_HEADERS.project] };
-  }
-  return S.headers[S.mode];
-}
-
-function normalizeRows() {
-  const cols = activeHeaders().length;
-  if (!Array.isArray(S.rows) || !S.rows.length) S.rows = [Array(cols).fill("")];
-  S.rows = S.rows.map(r => {
-    const row = Array.isArray(r) ? r.slice(0, cols) : [];
-    while (row.length < cols) row.push("");
-    return row;
-  });
-  if (!S.chart) S.chart = { enabled: false, xCol: 0, yCol: Math.min(1, cols - 1) };
-  S.chart.xCol = Math.max(0, Math.min(Number(S.chart.xCol) || 0, cols - 1));
-  S.chart.yCol = Math.max(0, Math.min(Number(S.chart.yCol) || 0, cols - 1));
-}
-
-function hasSavedContent(state) {
-  if (!state) return false;
-  return Boolean(
-    state.title || state.student || state.course || state.instructor ||
-    state.apparatus || state.aim || state.method || state.results || state.conclusion ||
-    (state.obs && state.obs.length) ||
-    (state.evidence && state.evidence.length) ||
-    (state.rows && state.rows.some(r => r.some(c => String(c || "").trim())))
-  );
-}
-
-function openWorkspace() {
-  $("landing").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  if (!S.date) S.date = new Date().toISOString().slice(0, 10);
-  mode(S.mode || "lab", true);
-  renderAll();
-}
-
-function startNew(m) {
-  if (hasSavedContent(S) && !confirm("Start a fresh report? Your current unsaved/draft changes will be replaced.")) return;
-  S = defaultState(m);
-  openWorkspace();
-  persist(false);
-}
-
-function resumeDraft() {
-  openWorkspace();
-}
-
-function goHome() {
-  $("app").classList.add("hidden");
-  $("landing").classList.remove("hidden");
-  $("resumeBtn").classList.toggle("hidden", !hasSavedContent(S));
-}
-
-const THEME_KEY = "labscribe_theme";
-const SUN_ICON = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
-const MOON_ICON = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+const SUN_ICON = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const MOON_ICON = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
 
 function isDark() {
   return document.documentElement.classList.contains("dark");
@@ -330,47 +279,173 @@ function toggleTheme() {
   renderThemeButtons();
 }
 
+function esc(x) {
+  return String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+}
+
+function activeHeaders() {
+  if (!S.headers || !Array.isArray(S.headers[S.mode])) {
+    S.headers = { lab: [...DEFAULT_HEADERS.lab], project: [...DEFAULT_HEADERS.project] };
+  }
+  return S.headers[S.mode];
+}
+
+function getHeading(key) {
+  if (S.custom && S.custom[key]) {
+    return S.custom[key].title?.trim() ? S.custom[key].title : (S.custom[key].kind === "table" ? "Custom Table" : "Custom Section");
+  }
+  const custom = S.headings?.[S.mode]?.[key];
+  if (typeof custom === "string" && custom.trim()) return custom;
+  return DEFAULT_HEADINGS[S.mode]?.[key] || DEFAULT_HEADINGS.lab[key];
+}
+
+function normalizeState() {
+  if (!S.headings || typeof S.headings !== "object") S.headings = {};
+  S.headings.lab = { ...DEFAULT_HEADINGS.lab, ...(S.headings.lab || {}) };
+  S.headings.project = { ...DEFAULT_HEADINGS.project, ...(S.headings.project || {}) };
+  if (!S.custom || typeof S.custom !== "object") S.custom = {};
+
+  if (!Array.isArray(S.order)) {
+    S.order = [...SECTION_KEYS, ...Object.keys(S.custom)];
+  } else {
+    S.order = S.order.filter((k, idx, arr) => (SECTION_KEYS.includes(k) || Boolean(S.custom[k])) && arr.indexOf(k) === idx);
+    if (!S.order.length) S.order = [...SECTION_KEYS];
+  }
+
+  Object.values(S.custom).forEach(sec => {
+    if (sec.kind === "table") {
+      if (!Array.isArray(sec.headers) || !sec.headers.length) sec.headers = ["Column 1", "Column 2", "Column 3"];
+      if (!Array.isArray(sec.rows) || !sec.rows.length) sec.rows = [Array(sec.headers.length).fill("")];
+      sec.rows = sec.rows.map(r => {
+        const row = Array.isArray(r) ? r.slice(0, sec.headers.length) : [];
+        while (row.length < sec.headers.length) row.push("");
+        return row;
+      });
+    }
+  });
+
+  const cols = activeHeaders().length;
+  if (!Array.isArray(S.rows) || !S.rows.length) S.rows = [Array(cols).fill("")];
+  S.rows = S.rows.map(r => {
+    const row = Array.isArray(r) ? r.slice(0, cols) : [];
+    while (row.length < cols) row.push("");
+    return row;
+  });
+  if (!S.chart) S.chart = { enabled: false, xCol: 0, yCol: Math.min(1, cols - 1) };
+  S.chart.xCol = Math.max(0, Math.min(Number(S.chart.xCol) || 0, cols - 1));
+  S.chart.yCol = Math.max(0, Math.min(Number(S.chart.yCol) || 0, cols - 1));
+}
+
+function hasSavedContent(state) {
+  if (!state) return false;
+  const hasCustom = state.custom && Object.values(state.custom).some(sec =>
+    sec.text?.trim() || (sec.rows && sec.rows.some(r => r.some(c => String(c || "").trim())))
+  );
+  return Boolean(
+    state.title || state.student || state.course || state.instructor ||
+    state.apparatus || state.aim || state.method || state.results || state.conclusion ||
+    (state.obs && state.obs.length) ||
+    (state.evidence && state.evidence.length) ||
+    (state.rows && state.rows.some(r => r.some(c => String(c || "").trim()))) ||
+    hasCustom
+  );
+}
+
+function openWorkspace() {
+  $("landing").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  if (!S.date) S.date = new Date().toISOString().slice(0, 10);
+  normalizeState();
+  mode(S.mode || "lab", true);
+  renderAll();
+}
+
+function startNew(m) {
+  if (hasSavedContent(S) && !confirm("Start a fresh report? Your current draft will be replaced.")) return;
+  S = defaultState(m);
+  collapsedSections = {};
+  openWorkspace();
+  persist(false);
+}
+
+function resumeDraft() {
+  openWorkspace();
+}
+
+function goHome() {
+  $("app").classList.add("hidden");
+  $("landing").classList.remove("hidden");
+  $("resumeBtn").classList.toggle("hidden", !hasSavedContent(S));
+}
+
 function mode(m, skipRender = false) {
   S.mode = m === "project" ? "project" : "lab";
-  const activeCls = "px-3 py-1.5 rounded-md text-sm font-medium bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white";
-  const idleCls = "px-3 py-1.5 rounded-md text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200";
+  const activeCls = "px-3 py-1 rounded-md text-xs font-semibold bg-white dark:bg-[#14161a] shadow-sm text-zinc-900 dark:text-zinc-100";
+  const idleCls = "px-3 py-1 rounded-md text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200";
   $("labBtn").className = S.mode === "lab" ? activeCls : idleCls;
   $("projBtn").className = S.mode === "project" ? activeCls : idleCls;
-  $("aimLabel").textContent = S.mode === "lab" ? "Aim / Objective" : "Project Objective";
-  $("apparatusLabel").innerHTML = (S.mode === "lab" ? "Apparatus / Equipment" : "Tech Stack / Tools") + ' <span class="font-normal text-slate-400 dark:text-slate-500">(optional — hidden if empty)</span>';
-  $("dataTitle").textContent = S.mode === "lab" ? "Experimental data" : "Project metrics";
-  normalizeRows();
+  normalizeState();
   if (!skipRender) {
-    renderTable();
-    renderChartControls();
+    renderSections();
     renderPreview();
     persist(false);
   }
 }
 
+const REPORT_FONTS = {
+  sans: { label: "Inter (Clean Sans)", family: "Inter, system-ui, -apple-system, sans-serif" },
+  plex: { label: "IBM Plex Sans (Technical)", family: "'IBM Plex Sans', system-ui, sans-serif" },
+  serif: { label: "Times New Roman (Academic)", family: "'Times New Roman', Times, Georgia, serif" },
+  source: { label: "Source Serif 4", family: "'Source Serif 4', Georgia, serif" },
+  garamond: { label: "EB Garamond (Classic)", family: "'EB Garamond', Garamond, Georgia, serif" },
+  georgia: { label: "Georgia (Editorial)", family: "Georgia, Cambria, serif" },
+  mono: { label: "JetBrains Mono (Code / Lab)", family: "'JetBrains Mono', Consolas, monospace" }
+};
+
 function setFont(f) {
-  S.font = f === "serif" ? "serif" : "sans";
+  S.font = REPORT_FONTS[f] ? f : "sans";
   renderFontToggle();
   renderPreview();
   persist(false);
 }
 
 function renderFontToggle() {
-  const on = "px-2.5 py-1 rounded-md bg-slate-900 dark:bg-cyan-500 text-white dark:text-slate-950 font-medium";
-  const off = "px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200";
-  $("fontSansBtn").className = S.font === "serif" ? off : on;
-  $("fontSerifBtn").className = S.font === "serif" ? on : off;
-  $("preview").classList.toggle("serif", S.font === "serif");
+  const key = REPORT_FONTS[S.font] ? S.font : "sans";
+  const sel = $("fontSelect");
+  if (sel) {
+    if (!sel.options.length) {
+      sel.innerHTML = Object.entries(REPORT_FONTS)
+        .map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`)
+        .join("");
+    }
+    sel.value = key;
+  }
+  $("preview").style.fontFamily = REPORT_FONTS[key].family;
 }
 
-function bind() {
-  TEXT_FIELDS.forEach(id => {
+function bindMeta() {
+  META_FIELDS.forEach(id => {
     $(id).oninput = () => {
       S[id] = $(id).value;
       renderPreview();
       persist(false);
     };
   });
+}
+
+function bindEvidenceInputs() {
+  const fileEl = $("files");
+  const dz = $("dropZone");
+  if (!fileEl || !dz) return;
 
   const handleFiles = fileList => {
     [...fileList].forEach(f => {
@@ -385,15 +460,19 @@ function bind() {
     });
   };
 
-  $("files").onchange = e => {
+  fileEl.onchange = e => {
     handleFiles(e.target.files);
     e.target.value = "";
   };
 
-  const dz = $("dropZone");
-  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drop-active"); };
+  dz.ondragover = e => {
+    if (!e.dataTransfer?.types?.includes("Files")) return;
+    e.preventDefault();
+    dz.classList.add("drop-active");
+  };
   dz.ondragleave = () => dz.classList.remove("drop-active");
   dz.ondrop = e => {
+    if (!e.dataTransfer?.files?.length) return;
     e.preventDefault();
     dz.classList.remove("drop-active");
     handleFiles(e.dataTransfer.files);
@@ -427,13 +506,387 @@ function compressImage(file, cb) {
   reader.readAsDataURL(file);
 }
 
+/* SECTION ORDERING, HEADINGS, ADD/DELETE & DRAG-AND-DROP */
+function updateSectionHeading(key, val) {
+  if (S.custom && S.custom[key]) {
+    S.custom[key].title = val;
+  } else {
+    if (!S.headings[S.mode]) S.headings[S.mode] = { ...DEFAULT_HEADINGS[S.mode] };
+    S.headings[S.mode][key] = val;
+  }
+  renderPreview();
+  persist(false);
+}
+
+function addCustomSection(kind = "text") {
+  const id = "sec_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  if (!S.custom) S.custom = {};
+  if (kind === "table") {
+    S.custom[id] = {
+      id,
+      kind: "table",
+      title: "Additional Table",
+      headers: ["Parameter", "Value", "Notes"],
+      rows: [["", "", ""], ["", "", ""]]
+    };
+  } else {
+    S.custom[id] = {
+      id,
+      kind: "text",
+      title: "Additional Section",
+      text: ""
+    };
+  }
+  S.order.push(id);
+  renderSections();
+  renderPreview();
+  persist(false);
+  const card = document.querySelector(`.section-card[data-section="${id}"]`);
+  const input = card?.querySelector(".heading-input");
+  if (input) {
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    input.focus();
+    input.select();
+  }
+  toast("Added " + (kind === "table" ? "table section" : "section"));
+}
+
+function sectionHasData(key) {
+  if (S.custom && S.custom[key]) {
+    const sec = S.custom[key];
+    if (sec.kind === "table") return sec.rows.some(r => r.some(c => String(c || "").trim()));
+    return Boolean(sec.text && sec.text.trim());
+  }
+  if (key === "obs") return S.obs.some(o => (o.t && o.t.trim()) || (o.x && o.x.trim()));
+  if (key === "data") return S.rows.some(r => r.some(c => String(c || "").trim()));
+  if (key === "evidence") return S.evidence.length > 0;
+  return Boolean(S[key] && String(S[key]).trim());
+}
+
+function deleteSection(key) {
+  if (S.order.length <= 1) {
+    toast("Keep at least one section.");
+    return;
+  }
+  const title = getHeading(key);
+  if (sectionHasData(key) && !confirm(`Delete section "${title}"?`)) return;
+  S.order = S.order.filter(k => k !== key);
+  if (S.custom && S.custom[key]) delete S.custom[key];
+  delete collapsedSections[key];
+  renderSections();
+  renderPreview();
+  persist(false);
+  toast(`Deleted "${title}"`);
+}
+
+function updateCustomText(id, val) {
+  if (S.custom?.[id]) S.custom[id].text = val;
+  renderPreview();
+  persist(false);
+}
+
+function addCustomCol(id) {
+  const sec = S.custom?.[id];
+  if (!sec || sec.headers.length >= MAX_COLS) { toast("Maximum " + MAX_COLS + " columns supported."); return; }
+  sec.headers.push("Column " + (sec.headers.length + 1));
+  sec.rows.forEach(r => r.push(""));
+  renderSections();
+  renderPreview();
+  persist(false);
+}
+
+function removeCustomCol(id, j) {
+  const sec = S.custom?.[id];
+  if (!sec || sec.headers.length <= 1) return;
+  sec.headers.splice(j, 1);
+  sec.rows.forEach(r => r.splice(j, 1));
+  renderSections();
+  renderPreview();
+  persist(false);
+}
+
+function addCustomRow(id) {
+  const sec = S.custom?.[id];
+  if (!sec) return;
+  sec.rows.push(Array(sec.headers.length).fill(""));
+  renderSections();
+  renderPreview();
+  persist(false);
+}
+
+function removeCustomRow(id, i) {
+  const sec = S.custom?.[id];
+  if (!sec) return;
+  sec.rows.splice(i, 1);
+  if (!sec.rows.length) sec.rows.push(Array(sec.headers.length).fill(""));
+  renderSections();
+  renderPreview();
+  persist(false);
+}
+
+function updateCustomHeader(id, j, val) {
+  if (S.custom?.[id]) S.custom[id].headers[j] = val;
+  renderPreview();
+  persist(false);
+}
+
+function updateCustomCell(id, i, j, val) {
+  if (S.custom?.[id]?.rows?.[i]) S.custom[id].rows[i][j] = val;
+  renderPreview();
+  persist(false);
+}
+
+function updateTextField(key, val) {
+  S[key] = val;
+  renderPreview();
+  persist(false);
+}
+
+function moveSection(key, dir) {
+  const idx = S.order.indexOf(key);
+  const target = idx + dir;
+  if (idx < 0 || target < 0 || target >= S.order.length) return;
+  [S.order[idx], S.order[target]] = [S.order[target], S.order[idx]];
+  renderSections();
+  renderPreview();
+  persist(false);
+}
+
+function toggleSectionCollapse(key) {
+  collapsedSections[key] = !collapsedSections[key];
+  renderSections();
+}
+
+function toggleCollapseAll() {
+  const allCollapsed = S.order.every(k => collapsedSections[k]);
+  S.order.forEach(k => { collapsedSections[k] = !allCollapsed; });
+  renderSections();
+}
+
+function resetLayout() {
+  if (!confirm("Restore all default sections, order, and headings for " + (S.mode === "lab" ? "Lab" : "Project") + " mode?")) return;
+  const customKeys = Object.keys(S.custom || {});
+  S.order = [...SECTION_KEYS, ...customKeys];
+  S.headings[S.mode] = { ...DEFAULT_HEADINGS[S.mode] };
+  collapsedSections = {};
+  renderSections();
+  renderPreview();
+  persist(false);
+  toast("Restored default layout");
+}
+
+function clearDropHighlights() {
+  document.querySelectorAll(".section-card").forEach(c => {
+    c.classList.remove("sec-drop-top", "sec-drop-bottom", "opacity-50");
+  });
+}
+
+function bindSectionDragEvents() {
+  document.querySelectorAll(".section-card").forEach(card => {
+    const key = card.dataset.section;
+    const handle = card.querySelector(".drag-handle");
+
+    handle.onmousedown = () => { card.draggable = true; };
+    handle.onmouseup = () => { card.draggable = false; };
+
+    card.ondragstart = e => {
+      if (!card.draggable) { e.preventDefault(); return; }
+      dragSrcKey = key;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", key);
+      requestAnimationFrame(() => card.classList.add("opacity-50"));
+    };
+
+    card.ondragover = e => {
+      if (!dragSrcKey || dragSrcKey === key) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = card.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      card.classList.toggle("sec-drop-top", !after);
+      card.classList.toggle("sec-drop-bottom", after);
+    };
+
+    card.ondragleave = e => {
+      if (!card.contains(e.relatedTarget)) {
+        card.classList.remove("sec-drop-top", "sec-drop-bottom");
+      }
+    };
+
+    card.ondrop = e => {
+      if (!dragSrcKey || dragSrcKey === key) return;
+      e.preventDefault();
+      const rect = card.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      const fromIdx = S.order.indexOf(dragSrcKey);
+      if (fromIdx === -1) return;
+      S.order.splice(fromIdx, 1);
+      let toIdx = S.order.indexOf(key);
+      if (after) toIdx += 1;
+      S.order.splice(toIdx, 0, dragSrcKey);
+      dragSrcKey = null;
+      clearDropHighlights();
+      renderSections();
+      renderPreview();
+      persist(false);
+    };
+
+    card.ondragend = () => {
+      dragSrcKey = null;
+      card.draggable = false;
+      clearDropHighlights();
+    };
+  });
+}
+
+function renderSectionBody(key) {
+  if (S.custom && S.custom[key]) {
+    const sec = S.custom[key];
+    if (sec.kind === "table") {
+      const canDelCol = sec.headers.length > 1;
+      const head = "<tr>" + sec.headers.map((col, j) => `
+        <th class="p-1 text-left min-w-[120px]">
+          <div class="flex items-center gap-1">
+            <input class="field text-xs font-semibold bg-zinc-50 dark:bg-[#1b1e24]" value="${esc(col)}" oninput="updateCustomHeader('${key}',${j},this.value)" placeholder="Header ${j + 1}">
+            ${canDelCol ? `<button onclick="removeCustomCol('${key}',${j})" class="shrink-0 w-6 h-6 rounded text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs transition" title="Delete column">×</button>` : ""}
+          </div>
+        </th>`).join("") + "<th class='w-7'></th></tr>";
+      const body = sec.rows.map((r, i) => `
+        <tr>
+          ${r.map((v, j) => `<td class="p-1 min-w-[120px]"><input class="field" value="${esc(v)}" oninput="updateCustomCell('${key}',${i},${j},this.value)"></td>`).join("")}
+          <td class="text-center"><button onclick="removeCustomRow('${key}',${i})" class="text-zinc-400 hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400 px-1.5" title="Remove row">×</button></td>
+        </tr>`).join("");
+      return `
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">Custom table — add or remove columns and rows.</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="addCustomCol('${key}')" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add col</button>
+            <button onclick="removeCustomCol('${key}',${sec.headers.length - 1})" ${canDelCol ? "" : "disabled"} class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 disabled:opacity-35 disabled:pointer-events-none text-xs font-medium transition">− Delete col</button>
+            <button onclick="addCustomRow('${key}')" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add row</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto pb-1"><table class="w-full text-sm"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+    }
+    return `<textarea class="area" rows="3" oninput="updateCustomText('${key}',this.value)" placeholder="Write content for this section...">${esc(sec.text || "")}</textarea>`;
+  }
+  if (SECTION_META[key]) {
+    const m = SECTION_META[key];
+    return `<textarea id="field-${key}" class="area" rows="${m.rows}" oninput="updateTextField('${key}',this.value)" placeholder="${esc(m.placeholder)}">${esc(S[key] || "")}</textarea>`;
+  }
+  if (key === "obs") {
+    return `
+      <div class="flex justify-end mb-2.5">
+        <button onclick="addObs()" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-zinc-50 dark:bg-[#1b1e24] hover:bg-zinc-100 dark:hover:bg-[#232730] text-zinc-800 dark:text-zinc-200 text-xs font-medium transition">+ Add note</button>
+      </div>
+      <div id="obs"></div>`;
+  }
+  if (key === "data") {
+    const canDelCol = activeHeaders().length > 1;
+    return `
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Rename headers, add/delete columns, or paste spreadsheet rows.</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="addCol()" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add col</button>
+          <button id="delLastColBtn" onclick="removeCol(activeHeaders().length - 1)" ${canDelCol ? "" : "disabled"} class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 disabled:opacity-35 disabled:pointer-events-none text-xs font-medium transition">− Delete col</button>
+          <button onclick="addRow()" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add row</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto pb-1"><table class="w-full text-sm"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <div class="mt-3 pt-3 border-t border-zinc-100 dark:border-[#23262e] flex flex-wrap items-center gap-3 text-xs">
+        <label class="inline-flex items-center gap-2 font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
+          <input id="chartToggle" type="checkbox" class="rounded accent-blue-600" onchange="toggleChart(this.checked)">
+          Plot chart in report
+        </label>
+        <div id="chartControls" class="hidden flex flex-wrap items-center gap-2 text-zinc-600 dark:text-zinc-400">
+          <label class="flex items-center gap-1">X:<select id="chartX" class="border border-zinc-200 dark:border-[#2a2e38] rounded-md px-2 py-1 bg-white dark:bg-[#0f1115] dark:text-zinc-100" onchange="setChartAxis('x',this.value)"></select></label>
+          <label class="flex items-center gap-1">Y:<select id="chartY" class="border border-zinc-200 dark:border-[#2a2e38] rounded-md px-2 py-1 bg-white dark:bg-[#0f1115] dark:text-zinc-100" onchange="setChartAxis('y',this.value)"></select></label>
+        </div>
+      </div>`;
+  }
+  if (key === "evidence") {
+    return `
+      <div class="space-y-3">
+        <label id="dropZone" class="flex flex-col items-center justify-center border border-dashed border-zinc-300 dark:border-[#2e333d] rounded-lg p-3.5 text-center cursor-pointer hover:border-blue-500 dark:hover:border-blue-400 transition">
+          <span class="text-xs font-medium text-zinc-700 dark:text-zinc-200">Upload, drag &amp; drop, or Ctrl+V paste images</span>
+          <span class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5">PNG, JPG, WebP, SVG (auto-compressed)</span>
+          <input id="files" type="file" accept="image/*" multiple class="hidden">
+        </label>
+
+        <div class="rounded-lg border border-zinc-200 dark:border-[#23262e] bg-zinc-50/70 dark:bg-[#0f1115] p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Search diagrams &amp; photos</span>
+            <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Wikimedia Commons</span>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+            <input id="imgSearchInput" class="field text-xs flex-1 min-w-0" value="${esc(imgSearch.query)}" oninput="imgSearch.query=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();searchImages()}" placeholder="e.g. Wheatstone bridge, Ohm's law circuit, vernier caliper">
+            <button onclick="searchImages()" class="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium hover:opacity-90 transition shrink-0">Search</button>
+            <button onclick="openWebImageSearch()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] text-xs transition shrink-0" title="Search in Google Images">Web ↗</button>
+          </div>
+          <div id="imgSearchResults"></div>
+          <div class="flex gap-1.5 pt-1 border-t border-zinc-200/70 dark:border-[#23262e]">
+            <input id="imgUrlInput" class="field text-xs flex-1 min-w-0" onkeydown="if(event.key==='Enter'){event.preventDefault();addImageUrl()}" placeholder="Or paste an image URL (https://...)">
+            <button onclick="addImageUrl()" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#1e222a] text-xs font-medium transition shrink-0">Add URL</button>
+          </div>
+        </div>
+
+        <div id="evidence" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>`;
+  }
+  return "";
+}
+
+function renderSections() {
+  const total = S.order.length;
+  $("sectionsContainer").innerHTML = S.order.map((key, idx) => {
+    const isCollapsed = Boolean(collapsedSections[key]);
+    const isCustom = Boolean(S.custom && S.custom[key]);
+    const customVal = isCustom
+      ? (S.custom[key].title ?? "")
+      : (S.headings?.[S.mode]?.[key] ?? DEFAULT_HEADINGS[S.mode][key]);
+    const defaultTitle = isCustom
+      ? (S.custom[key].kind === "table" ? "Custom Table" : "Custom Section")
+      : DEFAULT_HEADINGS[S.mode][key];
+    const isOpt = key === "apparatus" || key === "evidence";
+    return `
+      <div data-section="${key}" class="section-card bg-white dark:bg-[#14161a] border border-zinc-200 dark:border-[#23262e] rounded-xl p-4 transition-shadow">
+        <div class="flex items-center justify-between gap-2 ${isCollapsed ? "" : "mb-3"}">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="drag-handle select-none cursor-grab active:cursor-grabbing px-1 py-0.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 font-mono text-sm leading-none" title="Drag to reorder">⋮⋮</span>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-zinc-100 dark:bg-[#1e222a] text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 shrink-0">${idx + 1}</span>
+            <input class="heading-input flex-1 min-w-0" value="${esc(customVal)}" oninput="updateSectionHeading('${key}',this.value)" placeholder="${esc(defaultTitle)}" title="Click to rename this section heading">
+            ${isOpt ? `<span class="hidden sm:inline text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">hidden if empty</span>` : ""}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveSection('${key}',-1)" ${idx === 0 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] disabled:opacity-30 disabled:pointer-events-none" title="Move up">↑</button>
+            <button onclick="moveSection('${key}',1)" ${idx === total - 1 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] disabled:opacity-30 disabled:pointer-events-none" title="Move down">↓</button>
+            <button onclick="toggleSectionCollapse('${key}')" class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a]" title="${isCollapsed ? "Expand" : "Collapse"}">${isCollapsed ? "▸" : "▾"}</button>
+            <button onclick="deleteSection('${key}')" ${total <= 1 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 dark:text-zinc-500 dark:hover:text-rose-400 dark:hover:border-rose-900 dark:hover:bg-rose-950/50 disabled:opacity-30 disabled:pointer-events-none transition" title="Delete section">×</button>
+          </div>
+        </div>
+        <div class="${isCollapsed ? "hidden" : ""}">${renderSectionBody(key)}</div>
+      </div>`;
+  }).join("");
+
+  const allCollapsed = S.order.every(k => collapsedSections[k]);
+  $("collapseAllBtn").textContent = allCollapsed ? "Expand all" : "Collapse all";
+
+  renderObs();
+  renderTable();
+  renderChartControls();
+  renderEvidence();
+  renderImageSearchResults();
+  bindEvidenceInputs();
+  bindSectionDragEvents();
+}
+
+/* OBSERVATIONS */
 function addObs() {
   S.obs.push({ t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), x: "" });
   renderObs();
   renderPreview();
   persist(false);
-  const inputs = $("obs").querySelectorAll("textarea");
-  if (inputs.length) inputs[inputs.length - 1].focus();
+  const inputs = $("obs")?.querySelectorAll("textarea");
+  if (inputs?.length) inputs[inputs.length - 1].focus();
 }
 
 function updateObs(i, key, val) {
@@ -449,6 +902,7 @@ function removeObs(i) {
   persist(false);
 }
 
+/* DATA TABLE & CHART */
 function addRow() {
   S.rows.push(Array(activeHeaders().length).fill(""));
   renderTable();
@@ -464,27 +918,37 @@ function removeRow(i) {
   persist(false);
 }
 
+const MAX_COLS = 12;
+
 function addCol() {
   const h = activeHeaders();
-  if (h.length >= 7) { toast("Maximum 7 columns supported."); return; }
+  if (h.length >= MAX_COLS) { toast("Maximum " + MAX_COLS + " columns supported."); return; }
   h.push("Column " + (h.length + 1));
   S.rows.forEach(r => r.push(""));
   renderTable();
   renderChartControls();
   renderPreview();
   persist(false);
+  const headerInputs = $("thead")?.querySelectorAll("input");
+  if (headerInputs?.length) {
+    const last = headerInputs[headerInputs.length - 1];
+    last.focus();
+    last.select();
+  }
 }
 
 function removeCol(j) {
   const h = activeHeaders();
   if (h.length <= 1) return;
+  const removed = h[j] || ("Column " + (j + 1));
   h.splice(j, 1);
   S.rows.forEach(r => r.splice(j, 1));
-  normalizeRows();
+  normalizeState();
   renderTable();
   renderChartControls();
   renderPreview();
   persist(false);
+  toast("Deleted column \"" + removed + "\"");
 }
 
 function updateHeader(j, val) {
@@ -506,7 +970,7 @@ function handleTablePaste(e, startRow, startCol) {
   e.preventDefault();
   const parsed = text.trim().split(/\r?\n/).map(line => line.split(/\t|,/));
   const h = activeHeaders();
-  const neededCols = Math.min(7, startCol + Math.max(...parsed.map(r => r.length)));
+  const neededCols = Math.min(MAX_COLS, startCol + Math.max(...parsed.map(r => r.length)));
   while (h.length < neededCols) {
     h.push("Column " + (h.length + 1));
     S.rows.forEach(r => r.push(""));
@@ -540,6 +1004,123 @@ function setChartAxis(axis, idx) {
   persist(false);
 }
 
+/* EVIDENCE & IMAGE SEARCH */
+let imgSearch = { query: "", loading: false, results: [], error: "" };
+
+async function searchImages() {
+  const input = $("imgSearchInput");
+  const q = (input ? input.value : imgSearch.query).trim();
+  imgSearch.query = q;
+  if (!q) {
+    toast("Enter a keyword to search diagrams or photos.");
+    input?.focus();
+    return;
+  }
+  imgSearch.loading = true;
+  imgSearch.error = "";
+  renderImageSearchResults();
+  try {
+    const endpoint = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=800&format=json&origin=*&gsrsearch=" + encodeURIComponent(q);
+    const res = await fetch(endpoint);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const pages = Object.values(data?.query?.pages || {});
+    const allowedMimes = ["image/jpeg", "image/png", "image/svg+xml", "image/webp", "image/gif"];
+    imgSearch.results = pages
+      .map(p => {
+        const info = p.imageinfo?.[0];
+        if (!info || !allowedMimes.includes(info.mime)) return null;
+        const cleanTitle = String(p.title || "").replace(/^File:/i, "").replace(/\.[^.]+$/, "").replace(/_/g, " ");
+        return {
+          title: cleanTitle,
+          thumb: info.thumburl || info.url,
+          url: info.thumburl || info.url,
+          w: info.width,
+          h: info.height
+        };
+      })
+      .filter(Boolean);
+    if (!imgSearch.results.length) imgSearch.error = "No matching images found. Try broader terms or Web ↗.";
+  } catch (err) {
+    imgSearch.results = [];
+    imgSearch.error = "Image search failed (check internet connection).";
+  } finally {
+    imgSearch.loading = false;
+    renderImageSearchResults();
+  }
+}
+
+function renderImageSearchResults() {
+  const el = $("imgSearchResults");
+  if (!el) return;
+  if (imgSearch.loading) {
+    el.innerHTML = `<div class="text-xs text-zinc-500 dark:text-zinc-400 py-2">Searching Wikimedia Commons…</div>`;
+    return;
+  }
+  if (imgSearch.error) {
+    el.innerHTML = `<div class="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 py-1"><span>${esc(imgSearch.error)}</span><button onclick="clearImageSearch()" class="underline hover:text-zinc-800 dark:hover:text-zinc-200">Clear</button></div>`;
+    return;
+  }
+  if (!imgSearch.results.length) {
+    el.innerHTML = "";
+    return;
+  }
+  el.innerHTML = `
+    <div class="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 mb-1.5">
+      <span>${imgSearch.results.length} result(s) — click + Add to attach</span>
+      <button onclick="clearImageSearch()" class="hover:text-zinc-800 dark:hover:text-zinc-200 underline">Clear</button>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-0.5">
+      ${imgSearch.results.map((item, idx) => `
+        <div class="group border border-zinc-200 dark:border-[#2a2e38] rounded-lg p-1.5 bg-white dark:bg-[#14161a] flex flex-col">
+          <div class="relative bg-white rounded overflow-hidden border border-zinc-100">
+            <img src="${esc(item.thumb)}" loading="lazy" class="w-full h-24 object-contain p-1">
+            <button onclick="attachSearchResult(${idx})" class="absolute bottom-1 right-1 px-2 py-0.5 rounded bg-zinc-900/90 hover:bg-blue-600 text-white text-[11px] font-medium shadow transition">+ Add</button>
+          </div>
+          <div class="text-[11px] text-zinc-600 dark:text-zinc-300 truncate mt-1" title="${esc(item.title)}">${esc(item.title)}</div>
+        </div>`).join("")}
+    </div>`;
+}
+
+function attachSearchResult(idx) {
+  const item = imgSearch.results[idx];
+  if (!item) return;
+  if (!S.order.includes("evidence")) S.order.push("evidence");
+  S.evidence.push({ name: item.title, caption: item.title, url: item.url });
+  renderEvidence();
+  renderPreview();
+  persist(false);
+  toast("Added \"" + item.title.slice(0, 32) + "\"");
+}
+
+function clearImageSearch() {
+  imgSearch.results = [];
+  imgSearch.error = "";
+  renderImageSearchResults();
+}
+
+function openWebImageSearch() {
+  const q = ($("imgSearchInput")?.value || imgSearch.query || S.title || "engineering diagram").trim();
+  window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q), "_blank", "noopener");
+}
+
+function addImageUrl() {
+  const input = $("imgUrlInput");
+  const url = (input?.value || "").trim();
+  if (!url) return;
+  if (!/^https?:\/\/|^data:image\//i.test(url)) {
+    toast("Enter a valid https:// image URL.");
+    return;
+  }
+  const cleanName = url.split("/").pop().split("?")[0].replace(/\.[^.]+$/, "") || "Referenced figure";
+  S.evidence.push({ name: cleanName, caption: decodeURIComponent(cleanName).replace(/[-_]+/g, " "), url });
+  input.value = "";
+  renderEvidence();
+  renderPreview();
+  persist(false);
+  toast("Added image from URL");
+}
+
 function moveEvidence(i, dir) {
   const target = i + dir;
   if (target < 0 || target >= S.evidence.length) return;
@@ -562,64 +1143,73 @@ function removeEvidence(i) {
   persist(false);
 }
 
+/* RENDERERS */
 function renderAll() {
-  TEXT_FIELDS.forEach(id => {
+  META_FIELDS.forEach(id => {
     if ($(id)) $(id).value = S[id] || "";
   });
   renderFontToggle();
-  renderObs();
-  renderTable();
-  renderChartControls();
-  renderEvidence();
+  renderSections();
   renderPreview();
 }
 
 function renderObs() {
-  $("obs").innerHTML = S.obs.length
+  const el = $("obs");
+  if (!el) return;
+  el.innerHTML = S.obs.length
     ? S.obs.map((o, i) => `
       <div class="flex gap-2 mb-2 items-start">
         <input class="field w-28 shrink-0" value="${esc(o.t)}" oninput="updateObs(${i},'t',this.value)" placeholder="Time">
         <textarea class="area flex-1" rows="1" oninput="updateObs(${i},'x',this.value)" placeholder="Observation note...">${esc(o.x)}</textarea>
-        <button onclick="removeObs(${i})" class="px-2 py-2 text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400" title="Remove">×</button>
+        <button onclick="removeObs(${i})" class="px-2 py-2 text-zinc-400 hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400" title="Remove">×</button>
       </div>`).join("")
-    : "<p class='text-sm text-slate-400 dark:text-slate-500'>No observations yet.</p>";
+    : "<p class='text-xs text-zinc-400 dark:text-zinc-500'>No observations yet.</p>";
 }
 
 function renderTable() {
+  const thead = $("thead"), tbody = $("tbody");
+  if (!thead || !tbody) return;
   const h = activeHeaders();
-  $("thead").innerHTML = "<tr>" + h.map((col, j) => `
-    <th class="p-1 text-left">
+  const delLastBtn = $("delLastColBtn");
+  if (delLastBtn) delLastBtn.disabled = h.length <= 1;
+
+  thead.innerHTML = "<tr>" + h.map((col, j) => `
+    <th class="p-1 text-left min-w-[120px]">
       <div class="flex items-center gap-1">
-        <input class="field text-xs font-semibold bg-slate-50 dark:bg-slate-800/70" value="${esc(col)}" oninput="updateHeader(${j},this.value)" placeholder="Header ${j + 1}">
-        ${h.length > 1 ? `<button onclick="removeCol(${j})" class="text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 px-1 text-xs" title="Remove column">×</button>` : ""}
+        <input class="field text-xs font-semibold bg-zinc-50 dark:bg-[#1b1e24]" value="${esc(col)}" oninput="updateHeader(${j},this.value)" placeholder="Header ${j + 1}">
+        ${h.length > 1 ? `<button onclick="removeCol(${j})" class="shrink-0 w-6 h-6 rounded text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs transition" title="Delete column">×</button>` : ""}
       </div>
     </th>`).join("") + "<th class='w-7'></th></tr>";
 
-  $("tbody").innerHTML = S.rows.map((r, i) => `
+  tbody.innerHTML = S.rows.map((r, i) => `
     <tr>
-      ${r.map((v, j) => `<td class="p-1"><input class="field" value="${esc(v)}" oninput="updateCell(${i},${j},this.value)" onpaste="handleTablePaste(event,${i},${j})"></td>`).join("")}
-      <td class="text-center"><button onclick="removeRow(${i})" class="text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 px-1.5" title="Remove row">×</button></td>
+      ${r.map((v, j) => `<td class="p-1 min-w-[120px]"><input class="field" value="${esc(v)}" oninput="updateCell(${i},${j},this.value)" onpaste="handleTablePaste(event,${i},${j})"></td>`).join("")}
+      <td class="text-center"><button onclick="removeRow(${i})" class="text-zinc-400 hover:text-rose-600 dark:text-zinc-500 dark:hover:text-rose-400 px-1.5" title="Remove row">×</button></td>
     </tr>`).join("");
 }
 
 function renderChartControls() {
+  const toggle = $("chartToggle"), controls = $("chartControls"), cx = $("chartX"), cy = $("chartY");
+  if (!toggle || !controls || !cx || !cy) return;
   const h = activeHeaders();
-  $("chartToggle").checked = Boolean(S.chart && S.chart.enabled);
-  $("chartControls").classList.toggle("hidden", !S.chart?.enabled);
-  const opts = (sel) => h.map((col, idx) => `<option value="${idx}" ${idx === sel ? "selected" : ""}>${esc(col || "Col " + (idx + 1))}</option>`).join("");
-  $("chartX").innerHTML = opts(S.chart.xCol);
-  $("chartY").innerHTML = opts(S.chart.yCol);
+  toggle.checked = Boolean(S.chart && S.chart.enabled);
+  controls.classList.toggle("hidden", !S.chart?.enabled);
+  const opts = sel => h.map((col, idx) => `<option value="${idx}" ${idx === sel ? "selected" : ""}>${esc(col || "Col " + (idx + 1))}</option>`).join("");
+  cx.innerHTML = opts(S.chart.xCol);
+  cy.innerHTML = opts(S.chart.yCol);
 }
 
 function renderEvidence() {
-  $("evidence").innerHTML = S.evidence.map((x, i) => `
-    <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-2 bg-slate-50 dark:bg-slate-800/60">
+  const el = $("evidence");
+  if (!el) return;
+  el.innerHTML = S.evidence.map((x, i) => `
+    <div class="border border-zinc-200 dark:border-[#2a2e38] rounded-lg p-2 bg-zinc-50 dark:bg-[#1b1e24]">
       <div class="relative">
-        <img src="${x.url}" class="w-full aspect-square object-cover rounded-lg bg-white dark:bg-slate-900">
+        <img src="${esc(x.url)}" class="w-full aspect-square object-contain p-1 rounded bg-white border border-zinc-100 dark:border-zinc-700/40">
         <div class="absolute top-1.5 right-1.5 flex gap-1">
-          ${i > 0 ? `<button onclick="moveEvidence(${i},-1)" class="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 rounded-full w-6 h-6 shadow text-xs hover:bg-slate-100 dark:hover:bg-slate-800" title="Move left">←</button>` : ""}
-          ${i < S.evidence.length - 1 ? `<button onclick="moveEvidence(${i},1)" class="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 rounded-full w-6 h-6 shadow text-xs hover:bg-slate-100 dark:hover:bg-slate-800" title="Move right">→</button>` : ""}
-          <button onclick="removeEvidence(${i})" class="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 rounded-full w-6 h-6 shadow text-xs hover:text-rose-600 dark:hover:text-rose-400" title="Remove">×</button>
+          ${i > 0 ? `<button onclick="moveEvidence(${i},-1)" class="bg-white/95 dark:bg-[#14161a]/95 dark:text-zinc-200 rounded-full w-6 h-6 shadow text-xs hover:bg-zinc-100 dark:hover:bg-[#232730]" title="Move left">←</button>` : ""}
+          ${i < S.evidence.length - 1 ? `<button onclick="moveEvidence(${i},1)" class="bg-white/95 dark:bg-[#14161a]/95 dark:text-zinc-200 rounded-full w-6 h-6 shadow text-xs hover:bg-zinc-100 dark:hover:bg-[#232730]" title="Move right">→</button>` : ""}
+          <button onclick="removeEvidence(${i})" class="bg-white/95 dark:bg-[#14161a]/95 dark:text-zinc-200 rounded-full w-6 h-6 shadow text-xs hover:text-rose-600 dark:hover:text-rose-400" title="Remove">×</button>
         </div>
       </div>
       <input class="field mt-2 text-xs py-1.5" value="${esc(x.caption ?? x.name)}" oninput="updateCaption(${i},this.value)" placeholder="Figure caption">
@@ -646,7 +1236,7 @@ function buildSVGChart() {
     .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
 
   if (pts.length < 2) {
-    return `<p class="text-xs text-slate-400 italic mt-3">Enter at least 2 numeric rows in "${esc(h[xi] || "X")}" and "${esc(h[yi] || "Y")}" to render the chart.</p>`;
+    return `<p class="text-xs text-zinc-400 italic mt-3">Enter at least 2 numeric rows in "${esc(h[xi] || "X")}" and "${esc(h[yi] || "Y")}" to render the chart.</p>`;
   }
 
   const W = 540, H = 220, padL = 52, padR = 20, padT = 18, padB = 38;
@@ -666,28 +1256,90 @@ function buildSVGChart() {
   for (let k = 0; k <= 4; k++) {
     const gy = padT + (ph * k) / 4;
     const yVal = yMax - ((yMax - yMin) * k) / 4;
-    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-width="1"/>`;
-    grid += `<text x="${padL - 7}" y="${gy + 3}" text-anchor="end" font-size="9.5" fill="#64748b">${fmtTick(yVal)}</text>`;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e4e4e7" stroke-width="1"/>`;
+    grid += `<text x="${padL - 7}" y="${gy + 3}" text-anchor="end" font-size="9.5" fill="#71717a">${fmtTick(yVal)}</text>`;
     const gx = padL + (pw * k) / 4;
     const xVal = xMin + ((xMax - xMin) * k) / 4;
-    grid += `<text x="${gx}" y="${H - padB + 14}" text-anchor="middle" font-size="9.5" fill="#64748b">${fmtTick(xVal)}</text>`;
+    grid += `<text x="${gx}" y="${H - padB + 14}" text-anchor="middle" font-size="9.5" fill="#71717a">${fmtTick(xVal)}</text>`;
   }
 
   const poly = pts.map(p => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
-  const dots = pts.map(p => `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.5" fill="#0891b2" stroke="#fff" stroke-width="1.2"/>`).join("");
+  const dots = pts.map(p => `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.5" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>`).join("");
 
   return `
-    <div class="chart-box mt-4 border border-slate-200 rounded-lg p-3 bg-slate-50/40">
-      <div class="text-[11px] font-semibold text-slate-600 mb-1">${esc(h[yi] || "Y")} vs ${esc(h[xi] || "X")}</div>
+    <div class="chart-box mt-4 border border-zinc-200 rounded-lg p-3 bg-zinc-50/50">
+      <div class="text-[11px] font-semibold text-zinc-600 mb-1">${esc(h[yi] || "Y")} vs ${esc(h[xi] || "X")}</div>
       <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Data plot">
         ${grid}
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>
-        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>
-        <polyline fill="none" stroke="#0891b2" stroke-width="2" points="${poly}"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#a1a1aa" stroke-width="1.2"/>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#a1a1aa" stroke-width="1.2"/>
+        <polyline fill="none" stroke="#2563eb" stroke-width="2" points="${poly}"/>
         ${dots}
-        <text x="${padL + pw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${esc(h[xi] || "X")}</text>
+        <text x="${padL + pw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b">${esc(h[xi] || "X")}</text>
       </svg>
     </div>`;
+}
+
+function buildPreviewSections() {
+  const headers = activeHeaders();
+  const nonEmptyRows = S.rows.filter(r => r.some(c => String(c || "").trim() !== ""));
+  const theadHtml = "<thead><tr>" + headers.map(h => `<th class="text-left font-semibold bg-zinc-50 text-zinc-700" style="border:1px solid #d4d4d8;padding:6px 8px">${esc(h || "—")}</th>`).join("") + "</tr></thead>";
+  const tbodyHtml = "<tbody>" + nonEmptyRows.map(r => "<tr>" + r.map(c => `<td style="border:1px solid #d4d4d8;padding:6px 8px">${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+
+  const nonEmptyObs = S.obs.filter(o => (o.t && o.t.trim()) || (o.x && o.x.trim()));
+  const obsHtml = nonEmptyObs.map(o => `<li><b>${esc(o.t)}</b> — ${esc(o.x)}</li>`).join("");
+
+  const out = [];
+  S.order.forEach(key => {
+    const title = getHeading(key);
+    if (S.custom && S.custom[key]) {
+      const sec = S.custom[key];
+      if (sec.kind === "table") {
+        const cRows = sec.rows.filter(r => r.some(c => String(c || "").trim() !== ""));
+        const cHead = "<thead><tr>" + sec.headers.map(h => `<th class="text-left font-semibold bg-zinc-50 text-zinc-700" style="border:1px solid #d4d4d8;padding:6px 8px">${esc(h || "—")}</th>`).join("") + "</tr></thead>";
+        const cBody = "<tbody>" + cRows.map(r => "<tr>" + r.map(c => `<td style="border:1px solid #d4d4d8;padding:6px 8px">${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+        out.push({ title, body: cRows.length ? `<table class="w-full mt-2 border-collapse text-[13px]">${cHead}${cBody}</table>` : "<p>—</p>" });
+      } else {
+        out.push({ title, body: `<p class="whitespace-pre-line">${esc(sec.text || "—")}</p>` });
+      }
+      return;
+    }
+    if (key === "apparatus") {
+      if (S.apparatus && S.apparatus.trim()) {
+        out.push({ title, body: `<p class="whitespace-pre-line">${esc(S.apparatus)}</p>` });
+      }
+      return;
+    }
+    if (key === "evidence") {
+      if (S.evidence.length) {
+        out.push({
+          title,
+          body: `<div class="grid grid-cols-2 gap-4 mt-2">${S.evidence.map((x, i) => `
+            <figure>
+              <img src="${esc(x.url)}" class="w-full max-h-52 object-contain bg-white p-1 rounded border border-zinc-200">
+              <figcaption class="text-xs text-zinc-500 mt-1">Figure ${i + 1}: ${esc(x.caption || x.name)}</figcaption>
+            </figure>`).join("")}</div>`
+        });
+      }
+      return;
+    }
+    if (key === "data") {
+      out.push({
+        title,
+        body: (nonEmptyRows.length ? `<table class="w-full mt-2 border-collapse text-[13px]">${theadHtml}${tbodyHtml}</table>` : "<p>—</p>") + buildSVGChart()
+      });
+      return;
+    }
+    if (key === "obs") {
+      out.push({
+        title,
+        body: nonEmptyObs.length ? `<ul class="list-disc pl-5 space-y-1">${obsHtml}</ul>` : "<p>—</p>"
+      });
+      return;
+    }
+    out.push({ title, body: `<p class="whitespace-pre-line">${esc(S[key] || "—")}</p>` });
+  });
+  return out;
 }
 
 function renderPreview() {
@@ -696,73 +1348,23 @@ function renderPreview() {
   $("progress").textContent = pct + "% complete";
   $("progressBar").style.width = pct + "%";
 
-  const headers = activeHeaders();
-  const nonEmptyRows = S.rows.filter(r => r.some(c => String(c || "").trim() !== ""));
-  const theadHtml = "<thead><tr>" + headers.map(h => `<th class="text-left font-semibold bg-slate-50 text-slate-700" style="border:1px solid #cbd5e1;padding:6px 8px">${esc(h || "—")}</th>`).join("") + "</tr></thead>";
-  const tbodyHtml = "<tbody>" + nonEmptyRows.map(r => "<tr>" + r.map(c => `<td style="border:1px solid #cbd5e1;padding:6px 8px">${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody>";
-
-  const nonEmptyObs = S.obs.filter(o => (o.t && o.t.trim()) || (o.x && o.x.trim()));
-  const obsHtml = nonEmptyObs.map(o => `<li><b>${esc(o.t)}</b> — ${esc(o.x)}</li>`).join("");
-
   const metaParts = [S.student || "Student", S.course || "Course", S.date || "Date"];
   if (S.instructor && S.instructor.trim()) metaParts.push(S.instructor.trim());
 
-  const sections = [];
-  sections.push({
-    title: S.mode === "lab" ? "Aim / Objective" : "Project Objective",
-    body: `<p class="whitespace-pre-line">${esc(S.aim || "—")}</p>`
-  });
-  if (S.apparatus && S.apparatus.trim()) {
-    sections.push({
-      title: S.mode === "lab" ? "Apparatus / Equipment" : "Tech Stack / Tools",
-      body: `<p class="whitespace-pre-line">${esc(S.apparatus)}</p>`
-    });
-  }
-  sections.push({
-    title: "Methodology / Procedure",
-    body: `<p class="whitespace-pre-line">${esc(S.method || "—")}</p>`
-  });
-  sections.push({
-    title: S.mode === "lab" ? "Experimental Data" : "Project Metrics",
-    body: (nonEmptyRows.length ? `<table class="w-full mt-2 border-collapse text-[13px]">${theadHtml}${tbodyHtml}</table>` : "<p>—</p>") + buildSVGChart()
-  });
-  sections.push({
-    title: "Results / Findings",
-    body: `<p class="whitespace-pre-line">${esc(S.results || "—")}</p>`
-  });
-  sections.push({
-    title: "Observations",
-    body: nonEmptyObs.length ? `<ul class="list-disc pl-5 space-y-1">${obsHtml}</ul>` : "<p>—</p>"
-  });
-  sections.push({
-    title: "Conclusion",
-    body: `<p class="whitespace-pre-line">${esc(S.conclusion || "—")}</p>`
-  });
-  if (S.evidence.length) {
-    sections.push({
-      title: "Evidence",
-      body: `<div class="grid grid-cols-2 gap-4 mt-2">${S.evidence.map((x, i) => `
-        <figure>
-          <img src="${x.url}" class="w-full max-h-52 object-cover rounded border border-slate-200">
-          <figcaption class="text-xs text-slate-500 mt-1">Figure ${i + 1}: ${esc(x.caption || x.name)}</figcaption>
-        </figure>`).join("")}</div>`
-    });
-  }
-
-  const sectionsHtml = sections.map((sec, idx) => `
+  const sectionsHtml = buildPreviewSections().map((sec, idx) => `
     <section>
-      <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 mb-1">${idx + 1}. ${sec.title}</h3>
+      <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-700 mb-1">${idx + 1}. ${esc(sec.title)}</h3>
       ${sec.body}
     </section>`).join("");
 
   $("preview").innerHTML = `
-    <div class="text-center border-b border-slate-200 pb-5 mb-6">
-      <div class="text-xs uppercase tracking-[.25em] text-slate-500">${S.mode === "lab" ? "LABORATORY REPORT" : "PROJECT REPORT"}</div>
-      <h1 class="text-3xl font-bold mt-2 text-slate-900">${esc(S.title || "Untitled Report")}</h1>
-      <div class="text-sm text-slate-500 mt-3">${metaParts.map(esc).join(" • ")}</div>
+    <div class="text-center border-b border-zinc-200 pb-5 mb-6">
+      <div class="text-xs uppercase tracking-[.25em] text-zinc-500">${S.mode === "lab" ? "LABORATORY REPORT" : "PROJECT REPORT"}</div>
+      <h1 class="text-3xl font-bold mt-2 text-zinc-900">${esc(S.title || "Untitled Report")}</h1>
+      <div class="text-sm text-zinc-500 mt-3">${metaParts.map(esc).join(" • ")}</div>
     </div>
-    <div class="space-y-5 text-[14px] leading-6 text-slate-800">${sectionsHtml}</div>
-    <div class="mt-10 pt-4 border-t border-slate-200 flex justify-between text-[10px] text-slate-400">
+    <div class="space-y-5 text-[14px] leading-6 text-zinc-800">${sectionsHtml}</div>
+    <div class="mt-10 pt-4 border-t border-zinc-200 flex justify-between text-[10px] text-zinc-400">
       <span>Generated with LabScribe</span>
       <span>${esc(S.date || "")}</span>
     </div>`;
@@ -773,7 +1375,7 @@ function persist(showToast = false) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     $("saveStatus").textContent = "Saved • " + time;
-    if (showToast) toast("Draft saved in browser (" + time + ")");
+    if (showToast) toast("Draft saved (" + time + ")");
   } catch (err) {
     $("saveStatus").textContent = "Storage full — export JSON";
     if (showToast) toast("Browser storage full. Use JSON export to save.");
@@ -854,7 +1456,7 @@ function importJSON(e) {
     try {
       const data = JSON.parse(r.result);
       S = Object.assign(defaultState(data.mode || "lab"), data);
-      normalizeRows();
+      normalizeState();
       openWorkspace();
       persist(false);
       toast("Imported report");
@@ -872,30 +1474,63 @@ function exportMD() {
     ? "| " + h.join(" | ") + " |\n| " + h.map(() => "---").join(" | ") + " |\n" + nonEmptyRows.map(r => "| " + r.join(" | ") + " |").join("\n")
     : "_No data recorded._";
   const mdObs = S.obs.filter(o => o.t || o.x).map(o => `- **${o.t}** — ${o.x}`).join("\n") || "_No observations._";
+
   const lines = [
     `# ${S.title || "Untitled Report"}`,
     `_${S.mode === "lab" ? "Laboratory Report" : "Project Report"} • ${[S.student, S.course, S.date, S.instructor].filter(Boolean).join(" • ")}_`,
-    "",
-    `## ${S.mode === "lab" ? "Aim / Objective" : "Project Objective"}`,
-    S.aim || "—",
     ""
   ];
-  if (S.apparatus && S.apparatus.trim()) {
-    lines.push(`## ${S.mode === "lab" ? "Apparatus / Equipment" : "Tech Stack / Tools"}`, S.apparatus, "");
-  }
-  lines.push(
-    "## Methodology / Procedure", S.method || "—", "",
-    `## ${S.mode === "lab" ? "Experimental Data" : "Project Metrics"}`, mdTable, "",
-    "## Results / Findings", S.results || "—", "",
-    "## Observations", mdObs, "",
-    "## Conclusion", S.conclusion || "—"
-  );
-  if (S.evidence.length) {
-    lines.push("", "## Evidence", ...S.evidence.map((x, i) => `- Figure ${i + 1}: ${x.caption || x.name}`));
-  }
+
+  S.order.forEach(key => {
+    const title = getHeading(key);
+    if (S.custom && S.custom[key]) {
+      const sec = S.custom[key];
+      if (sec.kind === "table") {
+        const cRows = sec.rows.filter(r => r.some(c => String(c || "").trim()));
+        const cMd = cRows.length
+          ? "| " + sec.headers.join(" | ") + " |\n| " + sec.headers.map(() => "---").join(" | ") + " |\n" + cRows.map(r => "| " + r.join(" | ") + " |").join("\n")
+          : "_No data recorded._";
+        lines.push(`## ${title}`, cMd, "");
+      } else {
+        lines.push(`## ${title}`, sec.text || "—", "");
+      }
+      return;
+    }
+    if (key === "apparatus") {
+      if (S.apparatus && S.apparatus.trim()) lines.push(`## ${title}`, S.apparatus, "");
+    } else if (key === "evidence") {
+      if (S.evidence.length) lines.push(`## ${title}`, ...S.evidence.map((x, i) => `- Figure ${i + 1}: ${x.caption || x.name}`), "");
+    } else if (key === "data") {
+      lines.push(`## ${title}`, mdTable, "");
+    } else if (key === "obs") {
+      lines.push(`## ${title}`, mdObs, "");
+    } else {
+      lines.push(`## ${title}`, S[key] || "—", "");
+    }
+  });
+
   downloadFile(slugName() + ".md", lines.join("\n"), "text/markdown");
   toast("Exported Markdown");
 }
+
+window.addEventListener("paste", e => {
+  if ($("app").classList.contains("hidden")) return;
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  const imgItem = [...items].find(it => it.type && it.type.startsWith("image/"));
+  if (!imgItem) return;
+  const file = imgItem.getAsFile();
+  if (!file) return;
+  e.preventDefault();
+  compressImage(file, url => {
+    if (!S.order.includes("evidence")) S.order.push("evidence");
+    S.evidence.push({ name: "Pasted image", caption: "Pasted figure " + (S.evidence.length + 1), url });
+    renderSections();
+    renderPreview();
+    persist(false);
+    toast("Added pasted image to Evidence");
+  });
+});
 
 window.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
@@ -911,10 +1546,10 @@ window.onload = () => {
     try {
       const saved = JSON.parse(raw);
       S = Object.assign(defaultState(saved.mode || "lab"), saved);
-      normalizeRows();
+      normalizeState();
     } catch {}
   }
-  bind();
+  bindMeta();
   if (hasSavedContent(S)) {
     openWorkspace();
   } else {
