@@ -5,6 +5,7 @@
 ## Features
 
 - **Lab & Project Modes** — Switch between Laboratory Reports and Project Reports with tailored defaults.
+- **Professor / Student Templates (`.labtemplate.json`)** — Instructors can export locked, pre-filled report templates (aim, apparatus, procedure, headings, section order, and table columns); students import the template and only fill in their own details, readings, observations, results, conclusion, and evidence.
 - **Custom Sections, Headings & Drag-and-Drop Order** — Add/delete custom text or table sections, rename any heading inline, and reorder sections via drag-and-drop or `↑`/`↓` controls.
 - **Live A4 Preview** — Side-by-side WYSIWYG A4 preview with a report font selector (Inter, IBM Plex Sans, Times New Roman, Source Serif 4, EB Garamond, Georgia, JetBrains Mono) and completion tracker.
 - **Timestamped Observations** — Log notes with automatic timestamps while you work.

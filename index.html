@@ -73,7 +73,10 @@ html.dark .sec-drop-bottom{box-shadow:0 2px 0 0 #60a5fa}
         <button onclick="startNew('lab')" class="px-4 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-sm font-semibold transition">Create Lab Report</button>
         <button onclick="startNew('project')" class="px-4 py-2.5 rounded-lg border border-zinc-300 dark:border-[#2e333d] bg-white dark:bg-[#1b1e24] hover:bg-zinc-50 dark:hover:bg-[#232730] text-zinc-800 dark:text-zinc-100 text-sm font-semibold transition">Create Project Report</button>
         <label class="px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-zinc-600 dark:text-zinc-300 text-sm font-medium cursor-pointer transition">
-          Import JSON<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+          Import Template<input type="file" accept=".json,.labtemplate.json,application/json" class="hidden" onchange="importJSON(event)">
+        </label>
+        <label class="px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-zinc-600 dark:text-zinc-300 text-sm font-medium cursor-pointer transition">
+          Import JSON<input type="file" accept=".json,.labscribe.json,.labtemplate.json,application/json" class="hidden" onchange="importJSON(event)">
         </label>
       </div>
     </div>
@@ -97,9 +100,10 @@ html.dark .sec-drop-bottom{box-shadow:0 2px 0 0 #60a5fa}
         <button onclick="toggleTheme()" class="theme-btn inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition"></button>
         <button onclick="sample()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition">Sample</button>
         <button onclick="clearDraft()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 transition">Clear</button>
-        <label class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] cursor-pointer transition">
-          Import<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+        <label class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] cursor-pointer transition" title="Import report (.json) or professor template (.labtemplate.json)">
+          Import<input type="file" accept=".json,.labscribe.json,.labtemplate.json,application/json" class="hidden" onchange="importJSON(event)">
         </label>
+        <button onclick="openTemplateModal()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition" title="Export reusable template for students">Template</button>
         <button onclick="exportJSON()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition" title="Download JSON backup">JSON</button>
         <button onclick="exportMD()" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition" title="Download Markdown">MD</button>
         <button onclick="save(true)" class="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] transition">Save</button>
@@ -112,6 +116,15 @@ html.dark .sec-drop-bottom{box-shadow:0 2px 0 0 #60a5fa}
     <div class="flex flex-col xl:flex-row gap-6">
       <!-- EDITOR -->
       <section class="no-print xl:w-[53%] space-y-4">
+
+        <!-- STUDENT TEMPLATE BANNER -->
+        <div id="templateBanner" class="hidden rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-blue-900 dark:text-blue-200" id="templateBannerTitle">Template active</div>
+            <p class="text-[11px] text-blue-700 dark:text-blue-300/80 mt-0.5">Pre-filled instructions &amp; structure are locked. Fill in your student details, readings, observations, results &amp; evidence.</p>
+          </div>
+          <button onclick="unlockTemplate()" class="text-xs px-2.5 py-1 rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-[#14161a] text-blue-800 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/40 font-medium shrink-0 transition">Unlock all</button>
+        </div>
 
         <!-- SETUP -->
         <div class="bg-white dark:bg-[#14161a] border border-zinc-200 dark:border-[#23262e] rounded-xl p-5">
@@ -138,10 +151,10 @@ html.dark .sec-drop-bottom{box-shadow:0 2px 0 0 #60a5fa}
             <p class="text-xs text-zinc-500 dark:text-zinc-400">Rename any heading, drag <span class="font-mono">⋮⋮</span> or use ↑↓ to reorder, or add/delete sections.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="addCustomSection('text')" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-medium hover:opacity-90 transition">+ Add section</button>
-            <button onclick="addCustomSection('table')" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] font-medium transition">+ Add table</button>
+            <button id="addSecBtn" onclick="addCustomSection('text')" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-medium hover:opacity-90 transition">+ Add section</button>
+            <button id="addTblBtn" onclick="addCustomSection('table')" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] font-medium transition">+ Add table</button>
             <button id="collapseAllBtn" onclick="toggleCollapseAll()" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] transition">Collapse all</button>
-            <button onclick="resetLayout()" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] transition" title="Restore default sections, order and headings for current mode">Reset layout</button>
+            <button id="resetLayoutBtn" onclick="resetLayout()" class="text-xs px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] bg-white dark:bg-[#14161a] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] transition" title="Restore default sections, order and headings for current mode">Reset layout</button>
           </div>
         </div>
 
@@ -173,6 +186,53 @@ html.dark .sec-drop-bottom{box-shadow:0 2px 0 0 #60a5fa}
       </section>
     </div>
   </main>
+</div>
+
+<!-- TEMPLATE EXPORT MODAL -->
+<div id="templateModal" class="no-print fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this)closeTemplateModal()">
+  <div class="w-full max-w-md bg-white dark:bg-[#14161a] border border-zinc-200 dark:border-[#23262e] rounded-2xl shadow-xl p-5 space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">Export Report Template</h3>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Downloads a <code class="font-mono">.labtemplate.json</code> file for students to fill out.</p>
+      </div>
+      <button onclick="closeTemplateModal()" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-lg leading-none px-1">×</button>
+    </div>
+
+    <div class="space-y-2.5 text-xs">
+      <div class="font-semibold text-zinc-700 dark:text-zinc-300">Lock for students</div>
+      <label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+        <input id="tplLockStructure" type="checkbox" checked class="rounded accent-blue-600">
+        <span>Section order, headings, and table columns</span>
+      </label>
+      <label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+        <input id="tplLockMeta" type="checkbox" checked class="rounded accent-blue-600">
+        <span>Report title, course, and instructor</span>
+      </label>
+    </div>
+
+    <div class="space-y-2 text-xs">
+      <div class="font-semibold text-zinc-700 dark:text-zinc-300">Pre-filled &amp; locked text sections</div>
+      <div id="tplSectionsList" class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-lg border border-zinc-200 dark:border-[#23262e] bg-zinc-50 dark:bg-[#0f1115]"></div>
+    </div>
+
+    <div class="space-y-2 text-xs pt-1 border-t border-zinc-100 dark:border-[#23262e]">
+      <label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+        <input id="tplClearRows" type="checkbox" class="rounded accent-blue-600">
+        <span>Clear table cell values (keep headers &amp; blank rows)</span>
+      </label>
+      <label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+        <input id="tplKeepEvidence" type="checkbox" class="rounded accent-blue-600">
+        <span>Include attached reference diagrams/images</span>
+      </label>
+      <p class="text-[11px] text-zinc-400 dark:text-zinc-500">Student Name, Date, Observations, Results, and Conclusion are always reset for students.</p>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="closeTemplateModal()" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2a2e38] text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24]">Cancel</button>
+      <button onclick="exportTemplate()" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90">Download .labtemplate.json</button>
+    </div>
+  </div>
 </div>
 
 <!-- TOAST -->
@@ -244,7 +304,8 @@ function defaultState(m = "lab") {
     rows: [["", "", ""], ["", "", ""]],
     chart: { enabled: false, xCol: 1, yCol: 2 },
     evidence: [],
-    font: "sans"
+    font: "sans",
+    tpl: { active: false, name: "", lockStructure: false, lockMeta: false, lockedKeys: [] }
   };
 }
 
@@ -742,12 +803,14 @@ function bindSectionDragEvents() {
 function renderSectionBody(key) {
   if (S.custom && S.custom[key]) {
     const sec = S.custom[key];
+    const lockStruct = isLockedStructure();
+    const lockSec = isLockedSection(key);
     if (sec.kind === "table") {
-      const canDelCol = sec.headers.length > 1;
+      const canDelCol = !lockStruct && sec.headers.length > 1;
       const head = "<tr>" + sec.headers.map((col, j) => `
         <th class="p-1 text-left min-w-[120px]">
           <div class="flex items-center gap-1">
-            <input class="field text-xs font-semibold bg-zinc-50 dark:bg-[#1b1e24]" value="${esc(col)}" oninput="updateCustomHeader('${key}',${j},this.value)" placeholder="Header ${j + 1}">
+            <input class="field text-xs font-semibold bg-zinc-50 dark:bg-[#1b1e24] ${lockStruct ? "opacity-80 cursor-not-allowed" : ""}" value="${esc(col)}" ${lockStruct ? "readonly" : `oninput="updateCustomHeader('${key}',${j},this.value)"`} placeholder="Header ${j + 1}">
             ${canDelCol ? `<button onclick="removeCustomCol('${key}',${j})" class="shrink-0 w-6 h-6 rounded text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs transition" title="Delete column">×</button>` : ""}
           </div>
         </th>`).join("") + "<th class='w-7'></th></tr>";
@@ -758,20 +821,21 @@ function renderSectionBody(key) {
         </tr>`).join("");
       return `
         <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-          <span class="text-xs text-zinc-500 dark:text-zinc-400">Custom table — add or remove columns and rows.</span>
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">${lockStruct ? "Enter your values in the table cells below." : "Custom table — add or remove columns and rows."}</span>
           <div class="flex flex-wrap gap-1.5">
-            <button onclick="addCustomCol('${key}')" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add col</button>
-            <button onclick="removeCustomCol('${key}',${sec.headers.length - 1})" ${canDelCol ? "" : "disabled"} class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 disabled:opacity-35 disabled:pointer-events-none text-xs font-medium transition">− Delete col</button>
+            ${lockStruct ? "" : `<button onclick="addCustomCol('${key}')" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add col</button>`}
+            ${lockStruct ? "" : `<button onclick="removeCustomCol('${key}',${sec.headers.length - 1})" ${canDelCol ? "" : "disabled"} class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 disabled:opacity-35 disabled:pointer-events-none text-xs font-medium transition">− Delete col</button>`}
             <button onclick="addCustomRow('${key}')" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add row</button>
           </div>
         </div>
         <div class="overflow-x-auto pb-1"><table class="w-full text-sm"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
     }
-    return `<textarea class="area" rows="3" oninput="updateCustomText('${key}',this.value)" placeholder="Write content for this section...">${esc(sec.text || "")}</textarea>`;
+    return `<textarea class="area ${lockSec ? "opacity-80 cursor-not-allowed bg-zinc-50 dark:bg-[#101216]" : ""}" rows="3" ${lockSec ? "readonly" : `oninput="updateCustomText('${key}',this.value)"`} placeholder="Write content for this section...">${esc(sec.text || "")}</textarea>`;
   }
   if (SECTION_META[key]) {
     const m = SECTION_META[key];
-    return `<textarea id="field-${key}" class="area" rows="${m.rows}" oninput="updateTextField('${key}',this.value)" placeholder="${esc(m.placeholder)}">${esc(S[key] || "")}</textarea>`;
+    const lockSec = isLockedSection(key);
+    return `<textarea id="field-${key}" class="area ${lockSec ? "opacity-80 cursor-not-allowed bg-zinc-50 dark:bg-[#101216]" : ""}" rows="${m.rows}" ${lockSec ? "readonly" : `oninput="updateTextField('${key}',this.value)"`} placeholder="${esc(m.placeholder)}">${esc(S[key] || "")}</textarea>`;
   }
   if (key === "obs") {
     return `
@@ -781,13 +845,14 @@ function renderSectionBody(key) {
       <div id="obs"></div>`;
   }
   if (key === "data") {
-    const canDelCol = activeHeaders().length > 1;
+    const lockStruct = isLockedStructure();
+    const canDelCol = !lockStruct && activeHeaders().length > 1;
     return `
       <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-        <span class="text-xs text-zinc-500 dark:text-zinc-400">Rename headers, add/delete columns, or paste spreadsheet rows.</span>
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">${lockStruct ? "Enter your readings in the table cells or paste spreadsheet rows." : "Rename headers, add/delete columns, or paste spreadsheet rows."}</span>
         <div class="flex flex-wrap gap-1.5">
-          <button onclick="addCol()" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add col</button>
-          <button id="delLastColBtn" onclick="removeCol(activeHeaders().length - 1)" ${canDelCol ? "" : "disabled"} class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 disabled:opacity-35 disabled:pointer-events-none text-xs font-medium transition">− Delete col</button>
+          ${lockStruct ? "" : `<button onclick="addCol()" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add col</button>`}
+          ${lockStruct ? "" : `<button id="delLastColBtn" onclick="removeCol(activeHeaders().length - 1)" ${canDelCol ? "" : "disabled"} class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-900 disabled:opacity-35 disabled:pointer-events-none text-xs font-medium transition">− Delete col</button>`}
           <button onclick="addRow()" class="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#2a2e38] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#1b1e24] text-xs font-medium transition">+ Add row</button>
         </div>
       </div>
@@ -837,9 +902,11 @@ function renderSectionBody(key) {
 
 function renderSections() {
   const total = S.order.length;
+  const lockStruct = isLockedStructure();
   $("sectionsContainer").innerHTML = S.order.map((key, idx) => {
     const isCollapsed = Boolean(collapsedSections[key]);
     const isCustom = Boolean(S.custom && S.custom[key]);
+    const lockSec = isLockedSection(key);
     const customVal = isCustom
       ? (S.custom[key].title ?? "")
       : (S.headings?.[S.mode]?.[key] ?? DEFAULT_HEADINGS[S.mode][key]);
@@ -851,16 +918,16 @@ function renderSections() {
       <div data-section="${key}" class="section-card bg-white dark:bg-[#14161a] border border-zinc-200 dark:border-[#23262e] rounded-xl p-4 transition-shadow">
         <div class="flex items-center justify-between gap-2 ${isCollapsed ? "" : "mb-3"}">
           <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="drag-handle select-none cursor-grab active:cursor-grabbing px-1 py-0.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 font-mono text-sm leading-none" title="Drag to reorder">⋮⋮</span>
+            ${lockStruct ? "" : `<span class="drag-handle select-none cursor-grab active:cursor-grabbing px-1 py-0.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 font-mono text-sm leading-none" title="Drag to reorder">⋮⋮</span>`}
             <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-zinc-100 dark:bg-[#1e222a] text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 shrink-0">${idx + 1}</span>
-            <input class="heading-input flex-1 min-w-0" value="${esc(customVal)}" oninput="updateSectionHeading('${key}',this.value)" placeholder="${esc(defaultTitle)}" title="Click to rename this section heading">
-            ${isOpt ? `<span class="hidden sm:inline text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">hidden if empty</span>` : ""}
+            <input class="heading-input flex-1 min-w-0 ${lockStruct ? "pointer-events-none" : ""}" value="${esc(customVal)}" ${lockStruct ? "readonly tabindex='-1'" : `oninput="updateSectionHeading('${key}',this.value)"`} placeholder="${esc(defaultTitle)}" title="${lockStruct ? "" : "Click to rename this section heading"}">
+            ${lockSec ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#1e222a] text-zinc-500 dark:text-zinc-400 font-medium shrink-0">Locked</span>` : (isOpt ? `<span class="hidden sm:inline text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">hidden if empty</span>` : "")}
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="moveSection('${key}',-1)" ${idx === 0 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] disabled:opacity-30 disabled:pointer-events-none" title="Move up">↑</button>
-            <button onclick="moveSection('${key}',1)" ${idx === total - 1 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] disabled:opacity-30 disabled:pointer-events-none" title="Move down">↓</button>
+            ${lockStruct ? "" : `<button onclick="moveSection('${key}',-1)" ${idx === 0 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] disabled:opacity-30 disabled:pointer-events-none" title="Move up">↑</button>`}
+            ${lockStruct ? "" : `<button onclick="moveSection('${key}',1)" ${idx === total - 1 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a] disabled:opacity-30 disabled:pointer-events-none" title="Move down">↓</button>`}
             <button onclick="toggleSectionCollapse('${key}')" class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-[#1e222a]" title="${isCollapsed ? "Expand" : "Collapse"}">${isCollapsed ? "▸" : "▾"}</button>
-            <button onclick="deleteSection('${key}')" ${total <= 1 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 dark:text-zinc-500 dark:hover:text-rose-400 dark:hover:border-rose-900 dark:hover:bg-rose-950/50 disabled:opacity-30 disabled:pointer-events-none transition" title="Delete section">×</button>
+            ${lockStruct ? "" : `<button onclick="deleteSection('${key}')" ${total <= 1 ? "disabled" : ""} class="w-6 h-6 rounded border border-zinc-200 dark:border-[#2a2e38] text-xs text-zinc-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 dark:text-zinc-500 dark:hover:text-rose-400 dark:hover:border-rose-900 dark:hover:bg-rose-950/50 disabled:opacity-30 disabled:pointer-events-none transition" title="Delete section">×</button>`}
           </div>
         </div>
         <div class="${isCollapsed ? "hidden" : ""}">${renderSectionBody(key)}</div>
@@ -1148,6 +1215,7 @@ function renderAll() {
   META_FIELDS.forEach(id => {
     if ($(id)) $(id).value = S[id] || "";
   });
+  renderTemplateState();
   renderFontToggle();
   renderSections();
   renderPreview();
@@ -1170,14 +1238,15 @@ function renderTable() {
   const thead = $("thead"), tbody = $("tbody");
   if (!thead || !tbody) return;
   const h = activeHeaders();
+  const lockStruct = isLockedStructure();
   const delLastBtn = $("delLastColBtn");
-  if (delLastBtn) delLastBtn.disabled = h.length <= 1;
+  if (delLastBtn) delLastBtn.disabled = lockStruct || h.length <= 1;
 
   thead.innerHTML = "<tr>" + h.map((col, j) => `
     <th class="p-1 text-left min-w-[120px]">
       <div class="flex items-center gap-1">
-        <input class="field text-xs font-semibold bg-zinc-50 dark:bg-[#1b1e24]" value="${esc(col)}" oninput="updateHeader(${j},this.value)" placeholder="Header ${j + 1}">
-        ${h.length > 1 ? `<button onclick="removeCol(${j})" class="shrink-0 w-6 h-6 rounded text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs transition" title="Delete column">×</button>` : ""}
+        <input class="field text-xs font-semibold bg-zinc-50 dark:bg-[#1b1e24] ${lockStruct ? "opacity-80 cursor-not-allowed" : ""}" value="${esc(col)}" ${lockStruct ? "readonly" : `oninput="updateHeader(${j},this.value)"`} placeholder="Header ${j + 1}">
+        ${!lockStruct && h.length > 1 ? `<button onclick="removeCol(${j})" class="shrink-0 w-6 h-6 rounded text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:text-zinc-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs transition" title="Delete column">×</button>` : ""}
       </div>
     </th>`).join("") + "<th class='w-7'></th></tr>";
 
@@ -1447,6 +1516,175 @@ function exportJSON() {
   toast("Exported JSON backup");
 }
 
+/* TEMPLATE SYSTEM (PROFESSOR EXPORT / STUDENT IMPORT) */
+function isLockedStructure() {
+  return Boolean(S.tpl?.active && S.tpl?.lockStructure);
+}
+
+function isLockedMeta() {
+  return Boolean(S.tpl?.active && S.tpl?.lockMeta);
+}
+
+function isLockedSection(key) {
+  return Boolean(S.tpl?.active && Array.isArray(S.tpl?.lockedKeys) && S.tpl.lockedKeys.includes(key));
+}
+
+function renderTemplateState() {
+  const active = Boolean(S.tpl?.active);
+  const lockStruct = isLockedStructure();
+  const lockMeta = isLockedMeta();
+
+  $("templateBanner").classList.toggle("hidden", !active);
+  if (active) {
+    $("templateBannerTitle").textContent = "Template: " + (S.tpl.name || S.title || "Assigned Report");
+  }
+
+  ["title", "course", "instructor"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.readOnly = lockMeta;
+    el.classList.toggle("opacity-80", lockMeta);
+    el.classList.toggle("cursor-not-allowed", lockMeta);
+  });
+
+  $("labBtn").disabled = lockStruct;
+  $("projBtn").disabled = lockStruct;
+  $("labBtn").classList.toggle("opacity-60", lockStruct);
+  $("projBtn").classList.toggle("opacity-60", lockStruct);
+
+  $("addSecBtn").classList.toggle("hidden", lockStruct);
+  $("addTblBtn").classList.toggle("hidden", lockStruct);
+  $("resetLayoutBtn").classList.toggle("hidden", lockStruct);
+}
+
+function unlockTemplate() {
+  if (!confirm("Unlock all template sections and structure for editing?")) return;
+  S.tpl = { active: false, name: S.tpl?.name || "", lockStructure: false, lockMeta: false, lockedKeys: [] };
+  renderAll();
+  persist(false);
+  toast("Template unlocked");
+}
+
+function openTemplateModal() {
+  const textKeys = S.order.filter(k => {
+    if (S.custom && S.custom[k]) return S.custom[k].kind === "text";
+    return Boolean(SECTION_META[k]);
+  });
+  $("tplSectionsList").innerHTML = textKeys.map(k => {
+    const title = getHeading(k);
+    const hasText = Boolean((S.custom?.[k]?.text || S[k] || "").trim());
+    return `
+      <label class="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 cursor-pointer truncate">
+        <input type="checkbox" class="tpl-lock-sec rounded accent-blue-600" value="${esc(k)}" ${hasText ? "checked" : ""}>
+        <span class="truncate" title="${esc(title)}">${esc(title)}</span>
+      </label>`;
+  }).join("") || `<span class="text-zinc-400 col-span-2">No text sections</span>`;
+  $("templateModal").classList.remove("hidden");
+}
+
+function closeTemplateModal() {
+  $("templateModal").classList.add("hidden");
+}
+
+function exportTemplate() {
+  const lockStructure = $("tplLockStructure").checked;
+  const lockMeta = $("tplLockMeta").checked;
+  const clearRows = $("tplClearRows").checked;
+  const keepEvidence = $("tplKeepEvidence").checked;
+  const lockedKeys = [...document.querySelectorAll(".tpl-lock-sec:checked")].map(el => el.value);
+
+  const prefilled = {};
+  lockedKeys.forEach(k => {
+    if (!S.custom?.[k] && SECTION_META[k]) prefilled[k] = S[k] || "";
+  });
+
+  const customCopy = {};
+  Object.entries(S.custom || {}).forEach(([id, sec]) => {
+    if (sec.kind === "table") {
+      customCopy[id] = {
+        id,
+        kind: "table",
+        title: sec.title,
+        headers: [...sec.headers],
+        rows: clearRows ? sec.rows.map(() => Array(sec.headers.length).fill("")) : sec.rows.map(r => [...r])
+      };
+    } else {
+      customCopy[id] = {
+        id,
+        kind: "text",
+        title: sec.title,
+        text: lockedKeys.includes(id) ? (sec.text || "") : ""
+      };
+    }
+  });
+
+  const tpl = {
+    format: "labscribe-template",
+    version: 1,
+    name: S.title || "LabScribe Template",
+    createdAt: new Date().toISOString(),
+    mode: S.mode,
+    title: S.title || "",
+    course: S.course || "",
+    instructor: S.instructor || "",
+    order: [...S.order],
+    headings: JSON.parse(JSON.stringify(S.headings)),
+    headers: JSON.parse(JSON.stringify(S.headers)),
+    chart: { ...S.chart },
+    font: S.font,
+    prefilled,
+    custom: customCopy,
+    rows: clearRows ? S.rows.map(() => Array(activeHeaders().length).fill("")) : S.rows.map(r => [...r]),
+    evidence: keepEvidence ? JSON.parse(JSON.stringify(S.evidence)) : [],
+    locks: {
+      meta: lockMeta,
+      structure: lockStructure,
+      sections: lockedKeys
+    }
+  };
+
+  downloadFile(slugName() + ".labtemplate.json", JSON.stringify(tpl, null, 2), "application/json");
+  closeTemplateModal();
+  toast("Exported template (.labtemplate.json)");
+}
+
+function applyTemplate(tpl) {
+  const next = defaultState(tpl.mode || "lab");
+  next.title = tpl.title || "";
+  next.course = tpl.course || "";
+  next.instructor = tpl.instructor || "";
+  next.student = "";
+  next.date = new Date().toISOString().slice(0, 10);
+  if (tpl.headings) next.headings = tpl.headings;
+  if (tpl.headers) next.headers = tpl.headers;
+  if (Array.isArray(tpl.order)) next.order = [...tpl.order];
+  if (tpl.custom) next.custom = JSON.parse(JSON.stringify(tpl.custom));
+  if (tpl.chart) next.chart = { ...tpl.chart };
+  if (tpl.font) next.font = tpl.font;
+  if (Array.isArray(tpl.rows) && tpl.rows.length) next.rows = tpl.rows.map(r => [...r]);
+  if (Array.isArray(tpl.evidence)) next.evidence = JSON.parse(JSON.stringify(tpl.evidence));
+
+  Object.entries(tpl.prefilled || {}).forEach(([k, val]) => {
+    if (SECTION_META[k]) next[k] = val;
+  });
+
+  next.tpl = {
+    active: true,
+    name: tpl.name || tpl.title || "Lab Template",
+    lockStructure: Boolean(tpl.locks?.structure ?? true),
+    lockMeta: Boolean(tpl.locks?.meta ?? true),
+    lockedKeys: Array.isArray(tpl.locks?.sections) ? [...tpl.locks.sections] : []
+  };
+
+  S = next;
+  collapsedSections = {};
+  normalizeState();
+  openWorkspace();
+  persist(false);
+  toast("Loaded template: " + S.tpl.name);
+  $("student")?.focus();
+}
+
 function importJSON(e) {
   const file = e.target.files[0];
   e.target.value = "";
@@ -1455,6 +1693,10 @@ function importJSON(e) {
   r.onload = () => {
     try {
       const data = JSON.parse(r.result);
+      if (data && data.format === "labscribe-template") {
+        applyTemplate(data);
+        return;
+      }
       S = Object.assign(defaultState(data.mode || "lab"), data);
       normalizeState();
       openWorkspace();
